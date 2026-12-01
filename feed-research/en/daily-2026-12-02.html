@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-02 — feed-research</title>
+<meta name="description" content="In one line: Alibaba announced that it split ads pre-ranking into two rounds, a shallow layer and a deep layer of one model, that reuse computation, cutting…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-02.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-02.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-02.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-02.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-02 — feed-research">
+<meta property="og:description" content="In one line: Alibaba announced that it split ads pre-ranking into two rounds, a shallow layer and a deep layer of one model, that reuse computation, cutting…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-02.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-02.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-02">2026-12-02</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Wednesday</li>
+<li><span class="meta-k">Reading time</span>4 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-02.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>0</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>Alibaba announced that it split ads pre-ranking into two rounds, a shallow layer and a deep layer of one model, that reuse computation, cutting prediction machines by 36.7% while raising RPM by 2.14%.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">3</span></summary><ol><li><a href="#1-two-pre-ranking-rounds-reuse-one-models-computation--alibaba"><span class="num">1</span>Two pre-ranking rounds reuse one model&#39;s computation — Alibaba</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<h2 id="1-two-pre-ranking-rounds-reuse-one-models-computation--alibaba"><span class="num">1</span>Two pre-ranking rounds reuse one model&#39;s computation — Alibaba</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2611.40289" target="_blank" rel="noopener">OmniPreRank: Progressive Computation Reuse for Pre-Ranking as a Step towards Unified Ranking</a> — Taobao &amp; Tmall Group of Alibaba, 2026-11-30 v1, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Industrial recommendation and advertising run as a cascade (a multi-stage recommendation structure) of retrieval, pre-ranking (a light stage that cuts tens of thousands of candidates to a few hundred before fine ranking), and fine ranking. Research on unified ranking, which merges these stages into one model, has grown recently, but ad systems attach bidding, filters, and business rules to each stage, so they are hard to change all at once. This paper keeps the decision roles of the stages as they are, lets later stages pick up the computation of earlier stages, and merges only the models and computation step by step.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Splitting pre-ranking into two depths of one model cut cost and raised the revenue metric</span></p></div>
+<ul>
+<li>A prediction head sits at the end of the shallow layers and at the end of the deep layers of one Transformer; the shallow round scores all candidates and the deep round scores only the remaining ones <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2611.40289v1" target="_blank" rel="noopener">HTML version</a><ul>
+<li>Both heads output a ranking signal (pLTR) and the transaction value used in bidding (pGMV).</li>
+<li>The funnel is 16,000 → 2,000 → 400. After the shallow round, bidding and engine filters leave 2,000 candidates, and after the deep round and a re-bid, 400 go to fine ranking.</li>
+</ul>
+</li>
+<li>The deep round does not recompute from scratch; it takes the intermediate state left by the shallow round from the GPU cache and continues from there <span class="badge ok">verified</span> — same HTML version<ul>
+<li>Because the two rounds are separate requests, it states that routing that sends the requests to the same machine is also needed.</li>
+<li>It states that the cache is about 24KB per candidate, about 24.6MB for one batch of 1,024 candidates, and about 384MB for a full request of 16,000 candidates.</li>
+</ul>
+</li>
+<li>Bidding computation was also moved from CPU to GPU and placed in the same data center as prediction <span class="badge ok">verified</span> — same HTML version<ul>
+<li>In the previous deployment, the LTR model and the GMV model ran separately on GPUs, and bidding was obtained by remote call from CPUs in a different data center.</li>
+</ul>
+</li>
+<li>It reports that in a 7-day online A/B with 10% of traffic per group, RPM (revenue per 1,000 impressions) rose 2.14% <span class="badge ok">verified</span> — same HTML version<ul>
+<li>This gain is 91.1% of the gain obtained by scoring all 16,000 candidates with the deep layers.</li>
+<li>It states that at the same request volume, prediction machines cost 36.7% less than the entire existing production setup.</li>
+</ul>
+</li>
+<li>All authors are affiliated with Taobao &amp; Tmall Group of Alibaba <span class="badge ok">verified</span> — same HTML version</li>
+<li>The deployment surface is likely Taobao display ads <span class="badge est">inferred</span> — the basis is the affiliation and the Taobao Display Advertising paper in the references, and the text says only &quot;a large-scale advertising system&quot;.</li>
+</ul>
+<blockquote>
+<p>&quot;Deployed with a 16,000 → 2,000 → 400 funnel, OmniPreRank improves consistency with fine-ranking at both depths and increases RPM by 2.14%, retaining 91.1% of the RPM gain of full-candidate deep scoring, with 36.7% fewer prediction machines than the complete production fleet serving separate LTR and GMV models under equal request load.&quot;
+— <a href="https://arxiv.org/abs/2611.40289" target="_blank" rel="noopener">OmniPreRank</a> (paper), 2026-11-30</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> The source is not from a tracked service, so the canon was not changed, and an entry was added to New this month in <a href="radar.html#alibaba-omniprerank--two-pre-ranking-rounds-reuse-one-models-computation">radar.md</a>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> A production example of the incremental path of &quot;keep the roles, merge only the computation&quot; has been added to the trend of merging cascades into one model. The basis is that, unlike LazUnirec and OneTrans-V2, which replaced the stages themselves, this paper left bidding and filters between the two rounds as they were. It is a result from an ads surface, so it is unknown whether the same approach is used in organic feeds.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#alibaba-omniprerank--two-pre-ranking-rounds-reuse-one-models-computation">Alibaba OmniPreRank — two pre-ranking rounds reuse one model&#39;s computation</a> — <a href="https://arxiv.org/abs/2611.40289" target="_blank" rel="noopener">arXiv 2611.40289</a>. It reports RPM +2.14% and prediction machines −36.7% in an ads pre-ranking A/B test.</li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>New posts on r/RedditEng — the RSS is still returning 404. WebSearch showed only titles already seen on third-party mirrors (&quot;Notifications Recommender System&quot;, &quot;Global Retrieval Ranking Model in the Ads Funnel&quot;, &quot;LLM alignment for Safety&quot;, &quot;Building a Dialog for Reddit Web&quot;), and the first two were confirmed as older posts in the 2026-11-22 daily.</li>
+<li>The other sources checked today had no new feed-related material. The latest X commit was the 11-25 commit folded in on 11-26, and the latest Meta Engineering post was from 11-18. The only new Netflix blog post was one on HDR video restoration (GlowNet) on 11-30, which is unrelated to recommendation.</li>
+<li>SEC had no 10-K, 10-Q, or earnings 8-K filings. The last-updated date on the transparency.meta.com ranking explanation page was still 2023-12-31.</li>
+<li>Of the 100 arXiv cs.IR papers (submitted 2026-11-23–11-30) I skimmed, one passed. CC-RankMixer (industrial music ranking, +7.41% watch time per user in a 5-day A/B) was put on hold because the abstract does not give the affiliation.</li>
+</ul>
+<p>Lookup failed: r/RedditEng RSS — 2026-12-02 HTTP 404 (after the 2026-11-13 notice that RSS support was ending)
+Lookup failed: redditinc.com/news — this session&#39;s page lookup tool could not open it
+Lookup failed: ai.meta.com/blog — the latest listed post appears to be from 2026-07, so we treat it as only partly loaded and as not confirmed
+Lookup failed: research.netflix.com/publications — HTTP 404
+Lookup failed: X engineering blog (blog.x.com) — this session&#39;s page lookup permission was blocked, so it could not be opened</p></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-11-25.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-11-25</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-02.html" data-title="일일 리포트 2026-12-02"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
