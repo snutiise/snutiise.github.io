@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-11-26 — feed-research</title>
+<meta name="description" content="In one line: X released code for a bias-correction model that recalibrates ranking probabilities to each user's habits. The correction is still off by default.">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-11-26.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-11-26.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-11-26.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-11-26.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-11-26 — feed-research">
+<meta property="og:description" content="In one line: X released code for a bias-correction model that recalibrates ranking probabilities to each user's habits. The correction is still off by default.">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-11-26.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-11-26.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-11-26">2026-11-26</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Thursday</li>
+<li><span class="meta-k">Reading time</span>10 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-11-26.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>2</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X released code for a bias-correction model that recalibrates ranking probabilities to each user&#39;s habits. The correction is still off by default.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">4</span></summary><ol><li><a href="#1-code-for-the-per-user-bias-correction-model-was-released--x"><span class="num">1</span>Code for the per-user bias correction model was released — X</a></li><li><a href="#2-a-deployment-that-merged-retrieval-and-ranking-into-one-model--alibaba"><span class="num">2</span>A deployment that merged retrieval and ranking into one model — Alibaba</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>X made the next-request candidate cache keep up to 30 video-carousel-only candidates separately from the main feed candidates.</li>
+<li>A video completion prediction term entered X&#39;s page decoder training with weight 0.</li>
+<li>Alibaba published a paper that merges retrieval and ranking into one Transformer and reports GMV +4.01% in an A/B test.</li>
+</ul>
+<h2 id="1-code-for-the-per-user-bias-correction-model-was-released--x"><span class="num">1</span>Code for the per-user bias correction model was released — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/52d45989090e63992ba04e4f6cfccd73bf8cc05c" target="_blank" rel="noopener">xai-org/x-algorithm@52d4598</a> — xAI, 2026-11-25, code. In these notes&#39; numbering, this is Gen4+Gen71.4+N is the number these notes assigned in order to commits after the 2026-08-13 Gen4 release).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> X For You&#39;s ranking model Phoenix (a Grok-family Transformer that predicts per-action engagement probabilities for each candidate post) outputs probabilities for actions such as like and reply, and VMRanker (the service that takes a weighted sum of these probabilities to set the final score and slate) builds scores from them. A user who likes often gets high like probabilities for every candidate, so when candidates are compared within that user, the habit inflates the score. The 2026-10-27 commit (Gen4+50) added a path to VMRanker that removes this habit, off by default, but the crate holding the correction function and model was not in the repo. This commit released that crate and added an option to apply the same correction inside Phoenix training.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The correction subtracts the clipped logit difference between the user prediction and the surface average</span></p></div>
+<ul>
+<li><p>An action probability is moved to logit space, reduced by &quot;user predicted logit − surface global logit&quot; clipped to ±clip, and then converted back to a probability <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/crates/x-product/xai-user-debias/src/lib.rs" target="_blank" rel="noopener"><code>xai-user-debias/src/lib.rs:17-26</code></a></p>
+<ul>
+<li>Expected dwell time is divided by the exponential of the log dwell difference, computed the same way.</li>
+<li>If a user tends to like more than the surface average, the like probability of every candidate shown to that user is lowered by the same amount.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">let delta = (user_logit - global_logit).clamp(-clip, clip);
+let z = (p / (1.0 - p)).ln() - delta;   // probability correction
+1.0 / (1.0 + (-z).exp())
+d * (-delta_dwell).exp()                // dwell time correction
+</code></pre></figure>
+</li>
+<li><p>VMRanker&#39;s existing correction code reuses this crate as is <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/vm-ranker/scoring/debias.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/debias.rs</code></a></p>
+<ul>
+<li>This file did not change in this commit, and it already imported <code>xai_user_debias</code>.</li>
+<li>Therefore the VMRanker-side correction defaults (blend ratio 0.0, off by default) are unchanged as well.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. The user-tendency model is a small MLP that takes recent-history statistics</span></p></div>
+<ul>
+<li>The model takes 1,310-dimensional statistics drawn from the viewer&#39;s recent impression and action sequence, appends surface, hour, day-of-week and app embeddings, and passes them through a ReLU hidden layer to output per-action logits and log dwell time <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/crates/x-product/xai-user-debias/src/model.rs" target="_blank" rel="noopener"><code>xai-user-debias/src/model.rs</code></a><ul>
+<li>The statistics are normalized by mean and standard deviation, then multiplied by a learned gain and shifted by a learned bias.</li>
+<li>The embedding table sizes are 3 for surface (other, home, immersive), 24 for hour, 7 for day of week, and 32 for app.</li>
+<li>The reference global logits and global log dwell time are stored separately for each of the three surfaces.</li>
+<li>The model file uses a custom format: a <code>UDB1</code> magic, JSON metadata, and f32 tensors in order, with the training time and the number of training records in the metadata.</li>
+</ul>
+</li>
+<li>The statistics summarize action frequency and dwell using the latest 32, 128 and 512 history items, 1-, 6-, 24- and 168-hour windows, and EWMA (exponentially weighted moving average) with 24-hour and 168-hour half-lives <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/crates/x-product/xai-user-debias/src/features.rs" target="_blank" rel="noopener"><code>xai-user-debias/src/features.rs:3-17</code></a><ul>
+<li>The feature version is named <code>serving_v1</code>, and a model file with a different version or dimension is refused at load.</li>
+<li>The home surface groups product surfaces 1 and 15, and the immersive (gallery) surface is product surface 10.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. An option to apply the same correction inside Phoenix training was added, off by default</span></p></div>
+<ul>
+<li>A setting that trains a per-user correction head together with page decoder training was added; the page decoder is the Phoenix-side RL re-ranking model that picks the posts for one page in slot order <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/xrex/models/page_rl.py" target="_blank" rel="noopener"><code>phoenix/xrex/models/page_rl.py</code></a><ul>
+<li>The defaults of the <code>PageUserDebiasConfig</code> setting are <code>enabled=False</code>, <code>hidden_dim=256</code>, <code>clip_logit=1.0</code>, <code>serve_heads=False</code> and <code>serve_dwell=False</code>.</li>
+<li>The target actions are six: like, reply, repost, quote, click and share, plus dwell time.</li>
+<li>The loss adds the per-action binary cross-entropy for the global and the user values and the absolute error of log1p dwell (capped at 300 seconds).</li>
+<li>When the serving flag is on, this difference is subtracted from the Phoenix output logit, and the dwell prediction is multiplied by an exponential multiplier.</li>
+</ul>
+</li>
+<li>An option to feed the Rust crate&#39;s history statistics into the Phoenix user-token input was also added; its dimension default is 0, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/crates/common/xai-recsys/src/util.rs" target="_blank" rel="noopener"><code>phoenix/crates/common/xai-recsys/src/util.rs</code></a><ul>
+<li>This input reads only the latest 1,023 history items.</li>
+<li>Training-config validation enforces that turning on the correction head also turns on this input, and that this input requires user embedding and feature prep to be on.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">D. A video completion term entered the page decoder score with weight 0</span></p></div>
+<ul>
+<li><p>A video completion prediction term was added to the page decoder&#39;s action score, and its weight default is 0.0 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/xrex/models/page_rl.py" target="_blank" rel="noopener"><code>phoenix/xrex/models/page_rl.py</code></a></p>
+<ul>
+<li>The completion label is 1 when the watch time is at least &quot;video length × p(length)&quot; and at most 3 times the length (with a 10-second minimum basis).</li>
+<li>p is close to 1.4 for short videos and falls to 0.35 for long videos. A 10-second video must be watched for about 13.6 seconds, a 50-second video for about 44 seconds, and a 200-second video for about 82 seconds to count as completed.</li>
+<li>The completion head borrows the existing <code>CLIENT_NOTIFICATION_SENT</code> action number instead of a new action number.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-python" data-lang="python">p = floor + (top - floor) / (1.0 + (d / d0) ** k)   # floor=0.35, top=1.4, d0=50, k=2
+cap = cap_factor * max(d, cap_floor_s)               # cap_factor=3, cap_floor_s=10
+completed = (dwell_s &gt;= p * d) &amp; (dwell_s &lt;= cap)
+</code></pre></figure>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>Video-carousel-only candidates stay in the next-request Redis candidate cache, separately from the 750 main feed candidates, up to 30 in carousel score order <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/home-mixer/side_effects/redis_post_candidate_cache_side_effect.rs" target="_blank" rel="noopener"><code>side_effects/redis_post_candidate_cache_side_effect.rs</code></a><ul>
+<li>These candidates are not counted toward the minimum count that decides whether to reuse the cache. The count parameter is <code>VideoCarouselExtraCandidates=30</code>.</li>
+</ul>
+</li>
+<li>The Under the Hood trace card (a transparency tool where users see the labels on their account and the feed pipeline trace) is not shown for polling and background requests <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/home-mixer/util/under_the_hood.rs" target="_blank" rel="noopener"><code>util/under_the_hood.rs</code></a><ul>
+<li>The same commit added <code>EnableUnderTheHoodLimit</code>, off by default, which reads a limit marker from a separate repository and blocks the trace. The limit criteria are not in the code.</li>
+</ul>
+</li>
+<li>A switch that replaces the Grok recommendation task card in the third slot of the For You home with a Black Friday card was added, off by default, and the default time before it reappears after an impression is 6 hours <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1434-1445</code></a></li>
+<li>Features for the counts of notification sends, opens, clicks and dismissals, an impression-position feature for history ad rows, and a video-length history feature were added to the Phoenix input through compile options or settings <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/crates/common/xai-recsys/src/util.rs" target="_blank" rel="noopener"><code>xai-recsys/src/util.rs</code></a></li>
+<li>The Phoenix serving checkpoint gateway and policy code changed by about 900 lines in the diff, and this time they were not read closely <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/phoenix/crates/serving/xai-recsys-engine/src/checkpoint_gateway.rs" target="_blank" rel="noopener"><code>xai-recsys-engine/src/checkpoint_gateway.rs</code></a></li>
+<li>An option to override the Strato connection pool settings was added to grox (the LLM annotation service) <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/52d45989090e63992ba04e4f6cfccd73bf8cc05c/grox/config/config.py" target="_blank" rel="noopener"><code>grox/config/config.py</code></a></li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> Replaced the &quot;the correction crate is not in the repo&quot; bullet in the Phoenix section of <code>## Ranking</code> with a sentence saying it was released in the 2026-11-25 commit, and added sub-bullets for the correction formula, model structure and training options. Added a video completion term bullet under the multiplicative-mode bullet of the same section, a cache bullet and a Black Friday card bullet to the carousel item in <code>## Feed surfaces</code>, and two trace-limit bullets to the Under the Hood section. Raised the reference commit in <code>## Summary</code> and the reference sha table in <code>## Sources</code> to 52d4598, and added one row to the change-log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> ⚠ Claim changed: the part where the canon had stated since 2026-10-28 that &quot;the correction function and model format are not in the repo&quot; was released with this commit. X is preparing the habit correction on two paths, a post-processing step in VMRanker and a head inside Phoenix training, and both paths are off by default. A grep of topics and radar for the key terms of the earlier claim found no matching claim.</p></div>
+<h2 id="2-a-deployment-that-merged-retrieval-and-ranking-into-one-model--alibaba"><span class="num">2</span>A deployment that merged retrieval and ranking into one model — Alibaba</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2611.32590" target="_blank" rel="noopener">LazUnirec: Unifying Retrieval and Ranking in Multi-scenario Industrial Recommendation</a> — Alibaba International Digital Commerce Group, 2026-11-24 v1, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Industrial recommendation usually keeps retrieval (the stage that quickly picks thousands of candidates) and ranking (the stage that scores those candidates precisely) separate. Because the two stages encode the same user sequence separately and their objectives diverge, attempts to merge them into one Transformer continue. Merging leaves a problem: the gradient directions of the two tasks collide. This paper reports deploying a model that reduces that conflict by splitting shared parameters from task-specific parameters.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. It reports a GMV gain in an A/B test after replacing the existing retrieval and ranking models together</span></p></div>
+<ul>
+<li>Attention keeps task-specific parameters through LoRA, and the FFN was replaced with a sparse MoE (mixture-of-experts) that has task-shared experts and task-specific experts <span class="badge ok">verified</span> — <a href="https://arxiv.org/abs/2611.32590" target="_blank" rel="noopener">arXiv 2611.32590</a><ul>
+<li>It estimates gradient confidence to decide the update direction when gradients conflict, and distills knowledge from ranking into retrieval.</li>
+</ul>
+</li>
+<li>In an A/B test run on 10% of traffic for one week in 2026-10, it reports that GMV on surfaces without a trigger rose +4.01% and orders rose +5.75% <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2611.32590v1" target="_blank" rel="noopener">HTML version</a><ul>
+<li>On triggered surfaces, product page views were +4.01%, orders +4.64%, buyers +3.06% and GMV +3.06%.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;LazUnirec simultaneously replaces the original MIMA-based retrieval ( Mao et al., 2026 ) and LazFormer-based ranking ( Li et al., 2026b ) . The online A/B testing was launched in October 2026, last for one week, with 10% online traffic.&quot;
+— <a href="https://arxiv.org/html/2611.32590v1" target="_blank" rel="noopener">LazUnirec (HTML)</a>, 2026-11-24</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> Added an entry to <code>## New this month</code> in <a href="radar.html">radar.md</a>. It was not folded into a service canon because it is e-commerce recommendation.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> One more industrial case merges cascade stages into one model. It follows OneTrans-V2 and Snap GRP, and this time only the two stages of retrieval and ranking were merged. Because the A/B test lasted only one week, the paper does not report long-term effects.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#alibaba-lazunirec--retrieval-and-ranking-merged-into-one-transformer">Alibaba LazUnirec — merged retrieval and ranking into one Transformer</a> — arXiv 2611.32590, 2026-11-24.</li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Read the 1,310-dimension history statistics layout in xai-user-debias to the end — knowing which action frequencies are used as user tendency determines what the correction removes.</li>
+<li>Read the Phoenix checkpoint gateway changes (about 900 lines) closely — skipped this time because it is serving infrastructure.</li>
+<li>The r/RedditEng &quot;LLM alignment for Safety&quot; post — only the title appeared in a third-party mirror search and the body could not be read. It automates safety policy, so its relevance to feeds is low.</li>
+</ul>
+<p>Lookup failed: r/RedditEng RSS — 2026-11-26 HTTP 404 (after the 2026-11-13 notice that RSS support was ending)
+Lookup failed: redditinc.com/news — this session&#39;s page lookup tool could not open it
+Lookup failed: research.netflix.com/publications — HTTP 404
+Lookup failed: ai.meta.com/blog — the latest listed post appears to be from 2026-07, so we treat it as only partly loaded and as not confirmed
+Lookup failed: X engineering blog (blog.x.com) — this session&#39;s page lookup permission was blocked, so it could not be opened</p></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-11-25.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-11-25</span></a><a class="pg-next" href="daily-2026-12-02.html" rel="next"><span class="pg-k">Next report →</span><span class="pg-v mono">2026-12-02</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-11-26.html" data-title="일일 리포트 2026-11-26"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
