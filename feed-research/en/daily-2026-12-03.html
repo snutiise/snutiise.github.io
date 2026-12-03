@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-03 — feed-research</title>
+<meta name="description" content="In one line: X For You raised the penalty on its &quot;not interested&quot; prediction by about 5%, a ranking change that applies immediately by default.">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-03.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-03.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-03.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-03.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-03 — feed-research">
+<meta property="og:description" content="In one line: X For You raised the penalty on its &quot;not interested&quot; prediction by about 5%, a ranking change that applies immediately by default.">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-03.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-03.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-03">2026-12-03</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Thursday</li>
+<li><span class="meta-k">Reading time</span>11 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-03.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>3</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>2</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X For You raised the penalty on its &quot;not interested&quot; prediction by about 5%, a ranking change that applies immediately by default.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">4</span></summary><ol><li><a href="#1-larger-not-interested-penalty-and-negative-sentiment-label-sent-to-the-ranker--x"><span class="num">1</span>Larger &quot;not interested&quot; penalty and negative-sentiment label sent to the ranker — X</a></li><li><a href="#2-reverse-indexing-live-streams-at-publish-time-while-they-are-broadcasting--youtube"><span class="num">2</span>Reverse-indexing live streams at publish time while they are broadcasting — YouTube</a></li><li><a href="#3-using-large-and-small-rankers-according-to-ad-slot-value--tencent"><span class="num">3</span>Using large and small rankers according to ad slot value — Tencent</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>X began attaching a negative-sentiment label to posts through Grok safety review and sending it to VMRanker; no scoring code uses it yet.</li>
+<li>X VMRanker added, off by default, a penalty that cuts viral OON posts to 0.3× and a same-media dedup.</li>
+<li>YouTube published a paper reporting that switching live-stream retrieval to a publish-time reverse index raised live views by 1.30%.</li>
+</ul>
+<h2 id="1-larger-not-interested-penalty-and-negative-sentiment-label-sent-to-the-ranker--x"><span class="num">1</span>Larger &quot;not interested&quot; penalty and negative-sentiment label sent to the ranker — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/134239ebb5283c0bc824e76800ceb1e2a0a092ec" target="_blank" rel="noopener">xai-org/x-algorithm@134239e</a> — xAI, 2026-12-02, code. In the numbering these notes use, this is Gen4+72 (Gen4+N is the number these notes assign in order to commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Phoenix, the ranking model for X For You (a Grok-family Transformer that predicts, for each candidate post, the probability of actions such as like, reply, and not interested), outputs probabilities, and VMRanker (a service that multiplies these probabilities by per-action weights, sums them, and picks the slate with DPP) produces the final score. DPP (determinantal point process, a method that selects candidates as a set so that similar ones do not cluster on one screen) takes this score and re-orders. The default weights are published through a cron mirror (a public file that copies X&#39;s internal config defaults once a day). This commit changed one penalty weight in the 2026-12-01 sync and added a negative-sentiment label and two re-ranking mechanisms on the VMRanker side.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The penalty on the &quot;not interested&quot; prediction grew from −53.07 to −55.72</span></p></div>
+<ul>
+<li>The not_interested weight in the home-mixer (the service that receives For You requests, gathers candidates, and scores them) mirror changed from −53.07 to −55.72 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:583-588</code></a><ul>
+<li>The ratio is about 1.05×. Since 2026-09-29 this value has only grown: −43.2 → −47.52 → −52.272 → −53.07 → −55.72.</li>
+<li>The same value in the vm-ranker mirror remains −47.52 (<a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:126-131</code></a>).</li>
+<li>The sync time in the mirror header is 2026-12-01T16:00:28Z.</li>
+</ul>
+</li>
+<li>The same sync introduced a video completion probability term (completion) with weight 0.0 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/xai-value-model/scoring.rs" target="_blank" rel="noopener"><code>xai-value-model/scoring.rs</code></a><ul>
+<li>It is added only for candidates whose video is longer than 30 seconds. A test also came in asserting that the score is bit-for-bit identical when the weight is 0.</li>
+<li>The completion probability is read from column 58 of the Phoenix prediction (the video completion action; <code>VIDEO_COMPLETED_COLUMN</code>).</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Grok judges negative sentiment in posts and attaches a label, and the label reaches VMRanker</span></p></div>
+<ul>
+<li>A sentiment-analysis item was added to the post safety review result of grox (a Grok-based nearline pipeline that attaches safety labels and annotations to posts) <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/grox/flows/upa/state_post_safety.py" target="_blank" rel="noopener"><code>grox/flows/upa/state_post_safety.py</code></a><ul>
+<li>The item consists of doom, neutral, uplifting, and outrage scores (integers) and is_negative_sentiment (bool).</li>
+<li>If the model cannot produce this item, it is left as None and the rest of the result is used as is.</li>
+</ul>
+</li>
+<li>When is_negative_sentiment is true, a new task attaches a NegativeSentiment safety label to that post <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/grox/flows/upa/task_apply_negative_sentiment_label.py" target="_blank" rel="noopener"><code>task_apply_negative_sentiment_label.py</code></a><ul>
+<li>This task is disabled outside production (<code>DisableTaskForNonProd</code>).</li>
+</ul>
+</li>
+<li>home-mixer looks up this label for the top 200 candidates by weighted sum and sends it in the VMRanker request, and this sending is now on by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:694-698</code></a><ul>
+<li>The same switch also governs sending the engagement-bait labels (reply, share, and click bait) created in the 2026-11-19 commit (Gen4+67), so those labels were turned on as well.</li>
+<li>A test states that candidates reused from the cache do not have their labels looked up again and use the stored values.</li>
+</ul>
+</li>
+<li>The published VMRanker scoring code does not read the negative-sentiment label <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/tree/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/scoring" target="_blank" rel="noopener"><code>vm-ranker/scoring/</code></a><ul>
+<li>The VMRanker-side switch for dropping heads based on engagement-bait labels is also off by default (<a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:339-344</code></a>), so this sending alone does not change scores.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. VMRanker added a negativity penalty and content dedup, off by default</span></p></div>
+<ul>
+<li><p>The negativity penalty multiplies by 0.3 the score of OON (from accounts the viewer does not follow) candidates that meet either of two conditions <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/scoring/negativity_demotion.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/negativity_demotion.rs</code></a></p>
+<ul>
+<li>The first condition is at least 50 likes and a repost/like ratio above 0.07.</li>
+<li>The second condition is a link-open prediction more than 1.5× higher than the median of the top 35 candidates by score.</li>
+<li>The option that requires both conditions is false by default. Despite the name &quot;negativity&quot;, the negative-sentiment label is not part of the conditions.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-text" data-lang="text">NegativityDemotionEnabled        false
+NegativityDemotionMultiplier     0.3
+NegativityDemotionRepostLikeRatio 0.07   (MinLikes 50)
+NegativityDemotionOpenLinkRatio  1.5    (ReferenceSize 35)
+NegativityDemotionRequireBoth    false
+</code></pre></figure>
+</li>
+<li><p>Content dedup scans in score order just before DPP and removes candidates that overlap with an original post, media id, or media MD5 hash already shown <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/scoring/content_dedup.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/content_dedup.rs</code></a></p>
+<ul>
+<li>A repost counts by its original id, and quote posts and media-source posts are treated as the same original.</li>
+<li>Both the VMRanker-side switch and home-mixer&#39;s input-sending switch are false by default.</li>
+</ul>
+</li>
+<li><p>Both mechanisms also enter, in the same order, the fallback path where home-mixer scores by weighted sum instead <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/scoring/mod.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/mod.rs</code></a></p>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">D. Account age and device state are now sent by default in Phoenix ranker requests</span></p></div>
+<ul>
+<li>A switch that sends the viewer&#39;s account age (in seconds) in the ranker request from home-mixer was introduced as true by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/util/phoenix_request.rs" target="_blank" rel="noopener"><code>home-mixer/util/phoenix_request.rs</code></a><ul>
+<li>The same request carries battery level, charging status, screen brightness, video mute, volume, and audio output path without a switch.</li>
+<li>Request context (pull-to-refresh, manual refresh, and so on) and cursor direction are also carried.</li>
+</ul>
+</li>
+<li>Each candidate carries, by default, the author&#39;s engagement aggregates and the post&#39;s aggregates for not interested, reports, and dwell buckets <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/models/candidate.rs" target="_blank" rel="noopener"><code>home-mixer/models/candidate.rs</code></a><ul>
+<li>The dwell buckets are under 10 seconds, 10–30 seconds, 30–60 seconds, 60–120 seconds, 2–5 minutes, and 5 minutes or more.</li>
+</ul>
+</li>
+<li>Whether the ranker actually uses these values cannot be determined from the public code <span class="badge est">inferred</span>. The basis is that the public home training preset turns on the engagement-aggregate input but does not mention the device-state input.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The default serving history aggregate was changed to a new variant of the home-leave aggregate (ALL_COVERED), and the difference is not public <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>param.rs</code></a></li>
+<li>A path that hides a video carousel item for 72 hours when &quot;see less often&quot; is pressed was introduced, off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/query_hydrators/video_carousel_see_less_often_query_hydrator.rs" target="_blank" rel="noopener"><code>video_carousel_see_less_often_query_hydrator.rs</code></a></li>
+<li>A weight for mixing the value model score into the carousel selection score was introduced at 0.0 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>param.rs</code></a></li>
+<li>A switch that skips the candidate cache on explicit refresh was introduced, off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/query_hydrators/cached_posts_query_hydrator.rs" target="_blank" rel="noopener"><code>cached_posts_query_hydrator.rs</code></a></li>
+<li>The new-user minimum-engagement filter was generalized to accept a list of conditions, and the list defaults to empty, so the existing single criterion still applies <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/filters/new_user_min_engagement_filter.rs" target="_blank" rel="noopener"><code>new_user_min_engagement_filter.rs</code></a><ul>
+<li>In ratio mode, candidates with 0 views used to remain and are now removed.</li>
+</ul>
+</li>
+<li>Activity from accounts muted in notifications is now removed regardless of whether the viewer follows them <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/visibility-filtering/rules/levels.rs" target="_blank" rel="noopener"><code>visibility-filtering/rules/levels.rs</code></a></li>
+<li>The list of Phoenix cluster ratios for shadow traffic (a path that tests a new model with duplicated requests without using the result in real responses) changed, and the SID server address changed to the search root <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>param.rs</code></a></li>
+<li>The home ranker training preset received a 6-stage SID input, an engagement-aggregate input, and a Muon optimizer setting all at once <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/phoenix/xrex/configs/xrecsys.py" target="_blank" rel="noopener"><code>phoenix/xrex/configs/xrecsys.py</code></a></li>
+</ul>
+<blockquote>
+<p>&quot;Out-of-network candidates demoted by the negativity demotion, by matched condition&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/metrics.rs" target="_blank" rel="noopener"><code>vm-ranker/metrics.rs</code></a>, 2026-12-02</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> In <a href="x.html">services/x.md</a> <code>## Summary</code>, the reference commit was raised to 134239e. In the <code>## Ranking</code> weight table, the not_interested value was corrected to −55.72 and a completion row was added, and one line was added to the same section&#39;s change log. In the Phoenix section, the bullet on sending engagement-bait labels was corrected to on by default, and bullets for the negative-sentiment label and the negativity penalty were added. A content dedup bullet was added to the diversity section, and an account-age and device-state paragraph to the ranker input features section. One row each was added to the <code>## Sources</code> sha table and the change-log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> The only behavior that actually changed today is the stronger &quot;not interested&quot; penalty; the negative-sentiment and viral OON penalties are still at the preparation stage. The basis is that label sending is on but no scoring code reads the label, and the negativity penalty switch is off. Because label sending was turned on first, we infer that an experiment using the negative-sentiment label on the VMRanker side will follow <span class="badge est">inferred</span>.</p></div>
+<h2 id="2-reverse-indexing-live-streams-at-publish-time-while-they-are-broadcasting--youtube"><span class="num">2</span>Reverse-indexing live streams at publish time while they are broadcasting — YouTube</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.00284" target="_blank" rel="noopener">Approximate Reverse Indexing for Ephemeral Content Retrieval</a> — arXiv, 2026-11-30, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> A live stream can be recommended only while it is broadcasting, so an ANN (approximate nearest neighbor search) index built in batches goes stale quickly, and scanning everything on every request makes serving cost large. Queries are many and new stream publications are relatively rare, and this asymmetry lets the computation move to the publish side. This paper reports the result of deploying that approach in YouTube Live recommendation.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Moving computation from query time to publish time improved freshness and serving cost together</span></p></div>
+<ul>
+<li>When a stream starts, it is matched against a shared static seed index and written to a key-value posting list, and at query time only a 1-NN lookup is done in the same seed index <span class="badge ok">verified</span> — <a href="https://arxiv.org/abs/2612.00284" target="_blank" rel="noopener">arXiv 2612.00284</a><ul>
+<li>The paper states that serving computation is independent of the number of streams currently broadcasting.</li>
+</ul>
+</li>
+<li>The paper states that item hit rate more than doubled while using only one-fifth of the seeds of the exact reverse-index baseline <span class="badge ok">verified</span> — same abstract<ul>
+<li>Online, live views rose +1.30% and daily engaged users rose +1.16%.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;We deployed ARI in YouTube Live&#39;s recommendation system, where it more than doubled item hit rate and increased live-stream views by 1.30% and daily engaged users by 1.16% over an exact reverse-indexing baseline using five times fewer seeds&quot;
+— <a href="https://arxiv.org/abs/2612.00284" target="_blank" rel="noopener">arXiv 2612.00284</a> (paper), 2026-11-30</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> An entry was added to <code>## New this month</code> in <a href="radar.html">radar.md</a>. YouTube is not a tracked service, so the canon was not changed.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> This is a production case in which retrieval of short-lived items can be solved by writes at publish time instead of an index refresh cycle. The affiliation was judged only from the abstract&#39;s deployment claim, so the author affiliation check remains open.</p></div>
+<h2 id="3-using-large-and-small-rankers-according-to-ad-slot-value--tencent"><span class="num">3</span>Using large and small rankers according to ad slot value — Tencent</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.00834" target="_blank" rel="noopener">Scenario- and Value-Aware Model Scaling for Ad Ranking on Heterogeneous Traffic</a> — arXiv, 2026-12-01, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Growing the dense parameters of a ranking model raises performance, but inference cost increases on every request while revenue gains concentrate in a few slots. The paper states that Tencent ads has more than 10,000 slots and that the top 20% of requests generate more than 80% of revenue. This paper reports Moira, which designs model expressiveness and inference resource allocation together.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Requests are split by slot value and sent to a large branch or a small branch</span></p></div>
+<ul>
+<li>The full branch and the lite branch are trained together with a shared embedding table, and each request is routed to one of the two according to the commercial value of its ad slot <span class="badge ok">verified</span> — <a href="https://arxiv.org/abs/2612.00834" target="_blank" rel="noopener">arXiv 2612.00834</a><ul>
+<li>Scenario information is injected at the tokenization stage and into every block through gating and a token prefix (MoMixer).</li>
+</ul>
+</li>
+<li>The paper states that parameters grew to 16.7× the baseline while serving resources rose by only 11.7%, and GMV rose +1.96% in a 12-day A/B test <span class="badge ok">verified</span> — same abstract</li>
+</ul>
+<blockquote>
+<p>&quot;Online, Moira scales the ranking model to 16.7 times the parameters of the production baseline while increasing total serving resources by only 11.7%, and a 12-day A/B test shows a 1.96% gain in overall gross merchandise value (GMV). Moira is now fully deployed in production.&quot;
+— <a href="https://arxiv.org/abs/2612.00834" target="_blank" rel="noopener">arXiv 2612.00834</a> (paper), 2026-12-01</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> An entry was added to <code>## New this month</code> in <a href="radar.html">radar.md</a>. It is an ads surface, so the canon was not changed.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> This is a case of solving the cost problem of ranker scaling with routing by traffic value. It points in the same direction as the radar&#39;s scaling thread.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Changes to the X home ranker training preset (6-stage SID input, engagement-aggregate input, Muon optimizer) — needs a deep dive. They are tied to serving inputs, so a person has to start this.</li>
+<li>The difference between the X ALL_COVERED aggregate and the existing home-leave aggregate — the public code has no definition.</li>
+<li>Whether code in which X VMRanker reads the negative-sentiment label is published — this is the evidence needed to check today&#39;s <span class="badge est">inferred</span>.</li>
+<li>The author affiliation of arXiv 2612.00284 — check in the HTML version whether it is Google.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-02.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-02</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-03.html" data-title="일일 리포트 2026-12-03"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
