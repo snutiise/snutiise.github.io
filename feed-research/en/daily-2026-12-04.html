@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-04 — feed-research</title>
+<meta name="description" content="In one line: The X For You cold-start slot now promotes only new posts written in a language the viewer reads. The related switch is on by default, so the…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-04.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-04.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-04.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-04.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-04 — feed-research">
+<meta property="og:description" content="In one line: The X For You cold-start slot now promotes only new posts written in a language the viewer reads. The related switch is on by default, so the…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-04.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-04.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-04">2026-12-04</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Friday</li>
+<li><span class="meta-k">Reading time</span>6 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-04.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>The X For You cold-start slot now promotes only new posts written in a language the viewer reads. The related switch is on by default, so the change applies immediately.</div>
+</div>
+<div class="prose">
+<h2 id="1-the-cold-start-slot-gained-a-viewer-language-condition--x"><span class="num">1</span>The cold-start slot gained a viewer language condition — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/f8902ae4badffed982cf2fabc7fbbf27123c8a96" target="_blank" rel="noopener">xai-org/x-algorithm@f8902ae</a> — xAI, 2026-12-03, code. In these notes&#39; numbering, this is Gen4+Gen73.4+N is the number these notes assigned in order to commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> X For You has a cold-start slot that picks one new post with few impressions and raises its ranking. It is a mechanism built to address cold start (the problem of handling items or users with almost no impression history, which models find hard to evaluate). Until now this slot chose candidates by looking only at the author&#39;s follower count, the post&#39;s age, and home impressions, so posts in languages the viewer cannot read could also be promoted. This commit adds a viewer language condition to the slot&#39;s candidates, together with two inputs for the training log and a VF rule change.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The cold-start slot picks only posts in languages the viewer understands</span></p></div>
+<ul>
+<li><p>The home-mixer (the service that receives For You requests, gathers candidates, and scores them) now looks up the list of languages the viewer understands on every request <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/query_hydrators/understood_languages_query_hydrator.rs" target="_blank" rel="noopener"><code>home-mixer/query_hydrators/understood_languages_query_hydrator.rs</code></a></p>
+<ul>
+<li>The lookup uses <code>get_understandable_languages</code> of Strato (X&#39;s internal data lookup layer), and it was registered in the query hydrator list of the Phoenix candidate pipeline.</li>
+<li>The <code>enable()</code> of this hydrator checks <code>EnableViewerColdStart</code>.</li>
+</ul>
+</li>
+<li><p>As of this commit, that switch is on by default, so the language condition is active by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:786-791</code></a></p>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">EnableViewerColdStart,
+bool,
+&quot;rust_home_mixer_enable_viewer_cold_start_boost&quot;,
+true
+</code></pre></figure>
+</li>
+<li><p>In addition to the existing conditions, a slot candidate&#39;s post language must be in the viewer&#39;s language list <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/scorers/author_cold_start.rs" target="_blank" rel="noopener"><code>home-mixer/scorers/author_cold_start.rs:83-130</code></a></p>
+<ul>
+<li>A post with no language code passes (<code>is_none_or</code>).</li>
+<li>Before comparison, 16 post language codes are normalized with an alias table. For example, <code>en-gb</code> becomes <code>en</code>, <code>zh-tw</code> becomes <code>zh</code>, and <code>he</code> becomes <code>iw</code>.</li>
+<li>The alias table also has rows that map <code>ga</code>, <code>hr</code>, <code>sq</code>, and <code>eo</code> to <code>en</code>. Posts written in these languages also pass for English viewers.</li>
+<li>The filter is part of the candidate condition inside <code>apply_cold_start</code> (same file, lines 359-362).</li>
+</ul>
+</li>
+<li><p>No language condition is applied when the viewer&#39;s languages are only non-text codes such as emoji or unidentified <span class="badge ok">verified</span> — same file, lines 83-101.</p>
+<ul>
+<li>The non-text codes are nine: <code>art</code>, <code>art-x-emoji</code>, <code>qam</code>, <code>qct</code>, <code>qht</code>, <code>qme</code>, <code>qst</code>, <code>und</code>, and <code>zxx</code>.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. The VF new-user soft NSFW rule was removed, and a gambling label rule was introduced, off by default</span></p></div>
+<ul>
+<li>In VF (visibility-filtering, the safety filter service that decides whether to show a post to a viewer), the rule that hid soft NSFW labeled posts from new-account viewers was deleted <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/visibility-filtering/rules/tweet_rules.rs" target="_blank" rel="noopener"><code>visibility-filtering/rules/tweet_rules.rs</code></a><ul>
+<li>The deleted rule is <code>SOFT_NSFW_NEW_USER_DROP_UNSPECIFIED</code>, and the default of its enabling switch <code>soft_nsfw_tweet_label_new_user_rule_enabled</code> was false.</li>
+<li>So the default behavior does not change. The separate new-user soft NSFW filter on the home-mixer side was not touched in this commit.</li>
+</ul>
+</li>
+<li>The same file introduced a rule that hides posts carrying a gambling-related regulated goods label from viewers other than the author <span class="badge ok">verified</span> — same file, lines 271-279.<ul>
+<li>The rule is <code>REGULATED_GOODS_GAMBLING_DROP_LOCAL_LAWS_WITHHELD</code>, and the hiding reason is &quot;withheld under local laws (LocalLawsWithheld)&quot;.</li>
+<li>The code default of the switch <code>regulated_goods_gambling_rule_enabled</code> is false (<a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/visibility-filtering/params/client_switches.rs" target="_blank" rel="noopener"><code>visibility-filtering/params/client_switches.rs</code></a>).</li>
+</ul>
+</li>
+<li>The test configuration turns this switch on for Indonesian viewers and employee accounts <span class="badge ok">verified</span> — the test <code>regulated_goods_gambling_follows_country_and_roles</code> in the same file.<ul>
+<li>The test YAML changes the value to true under the conditions <code>[country eq ID]</code> and <code>[user_role contains employee]</code>.</li>
+<li>Because this is a test fixture, it is not evidence that the production configuration is the same. It only shows a structure designed with per-country application in mind.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>Added a path that puts the immersive surface engagement aggregates of video candidates into the ranker request log used for training. The switch <code>EnableImmersiveEngagementCounts</code> is off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/side_effects/phoenix_request_cache_side_effect.rs" target="_blank" rel="noopener"><code>home-mixer/side_effects/phoenix_request_cache_side_effect.rs</code></a><ul>
+<li>Two hydrators were added that look up the author aggregate and the post aggregate separately, and both use a 60-second TTL cache (<a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/candidate_hydrators/immersive_author_engagement_counts_hydrator.rs" target="_blank" rel="noopener"><code>immersive_author_engagement_counts_hydrator.rs</code></a>).</li>
+</ul>
+</li>
+<li>Added a path that puts a sample of the viewer&#39;s following list into the same log. The default sample size is 0, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/util/phoenix_request.rs" target="_blank" rel="noopener"><code>home-mixer/util/phoenix_request.rs</code></a><ul>
+<li>The order is set by a hash mixing the viewer id and the account id, and entries are taken from the front, so the same viewer always gets the same sample.</li>
+</ul>
+</li>
+<li>Added a path that passes selected indexes among Phoenix&#39;s continuous-value predictions to VMRanker (the stage that reorders the slate with DPP). The default index list is empty, so nothing is passed <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/scorers/phoenix_scorer.rs" target="_blank" rel="noopener"><code>home-mixer/scorers/phoenix_scorer.rs</code></a></li>
+<li>Added a function to Phoenix training data that computes match features between a search query and the author&#39;s handle and name <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/phoenix/xrex/data/recsys/negative_word_match.py" target="_blank" rel="noopener"><code>phoenix/xrex/data/recsys/negative_word_match.py</code></a></li>
+<li>VF was refactored so that request switch resolution is gathered in one place, and the <code>vf_</code> prefix was added to observability metric names <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/visibility-filtering/params.rs" target="_blank" rel="noopener"><code>visibility-filtering/params.rs</code></a></li>
+<li>The cron mirror sync time changed from <code>2026-12-01T16:00:28Z</code> to <code>2026-12-02T16:00:30Z</code>, and the existing weight values did not change <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/f8902ae4badffed982cf2fabc7fbbf27123c8a96/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs</code></a></li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> Under the slot selector bullet of <code>### New items (post level)</code> in <code>## Cold start</code>, added the viewer language condition and the evidence that it is on by default. In the <a href="x.html#ranker-input-features-and-sid-reconstruction">ranker input features section</a>, added the two inputs of the training request log (off by default) in one bullet. Added a Gen4+73 row to the change log summary table and an <code>f8902ae</code> row to the reference commit table in <code>## Sources</code>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> The cold-start slot now weighs whether the viewer can actually read a post, alongside its exploration purpose of &quot;giving new posts a chance at impressions&quot;. The basis is that the switch enabling the language condition is an existing on-by-default switch, so it applies immediately without a separate experiment. We infer that impressions going to new authors in other language communities decrease, but the actual change in impression volume cannot be known from public sources, so we mark it <span class="badge est">inferred</span>.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>The Phoenix training code changes in the same commit (Muon optimizer, search distillation, follow data processing) — not read this time. A human should start this together with the training preset deep dive left yesterday.</li>
+<li>The abuse-enforcement-service and safety-label-source changes in the same commit — we did not check whether they include a feed policy change.</li>
+<li>In which countries the gambling label rule is actually turned on — the public code has only a test fixture, so <span class="badge est">inferred</span> remains.</li>
+<li>The reason the language alias table maps <code>ga</code>, <code>hr</code>, <code>sq</code>, and <code>eo</code> to <code>en</code> — there is no public evidence on whether it follows the existing tweet language code scheme.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-03.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-03</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-04.html" data-title="일일 리포트 2026-12-04"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
