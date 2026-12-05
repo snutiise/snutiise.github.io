@@ -46,9 +46,9 @@
 <h1 id="시퀀스-트랜스포머-랭킹-in-context-candidate-scoring">시퀀스 트랜스포머 랭킹 (in-context candidate scoring)</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">갱신</span><time datetime="2026-10-19">2026-10-19</time></li>
+<li><span class="meta-k">갱신</span><time datetime="2026-12-05">2026-12-05</time></li>
 </ul>
-<nav class="toc-wrap" id="toc" aria-label="목차"><details class="toc toc-long"><summary>목차<span class="toc-n">13</span></summary><ol><li><a href="#왜-이-구조인가">왜 이 구조인가</a></li><li><a href="#핵심-설계-요소">핵심 설계 요소</a><ol><li><a href="#1-시퀀스-레이아웃">1. 시퀀스 레이아웃</a></li><li><a href="#2-어텐션-마스크--설계에서-가장-중요한-부분">2. 어텐션 마스크</a></li><li><a href="#3-파라미터가-어디에-있는가">3. 파라미터가 어디에 있는가</a></li><li><a href="#4-콘텐츠는-들어가지-않는다">4. 콘텐츠는 들어가지 않는다</a></li></ol></li><li><a href="#hand-engineered-feature-제거-주장의-실제-범위">&quot;hand-engineered feature 제거&quot; 주장의 실제 범위</a></li><li><a href="#meta--트랜스포머-계보가-하나가-아니라-둘이다">Meta</a></li><li><a href="#계보-a-organic--hstu--ultra-hstu">계보 A (organic)</a><ol><li><a href="#1-피처-전체를-하나의-시계열로-합친다">1. 피처 전체를 하나의 시계열로 합친다</a></li><li><a href="#2-numerical-feature를-버리는-근거를-밝힌다">2. numerical feature를 버리는 근거를 밝힌다</a></li><li><a href="#3-retrieval과-ranking이-같은-시퀀스-위의-다른-태스크가-된다">3. retrieval과 ranking이 같은 시퀀스 위의 다른 태스크가 된다</a></li><li><a href="#4-softmax를-버리고-그-이유-두-가지를-밝힌다">4. softmax를 버리고, 그 이유 두 가지를 밝힌다</a></li><li><a href="#5-상대-위치-bias가-위치와-시간을-모두-담는다">5. 상대 위치 bias가 위치와 시간을 모두 담는다</a></li><li><a href="#6-m-falcon-x의-후보-블록-마스크와-같은-문제를-다르게-푼다">6. M-FALCON: X의 후보 블록 마스크와 같은 문제를 다르게 푼다</a></li><li><a href="#hstu의-성과-수치와-배포-지면">HSTU의 성과 수치와 배포 지면</a></li><li><a href="#ultra-hstu-2026">ULTRA-HSTU (2026)</a></li></ol></li><li><a href="#계보-b-ads--dhen--wukong--interformer--gem-서빙은-marm">계보 B (ads)</a><ol><li><a href="#llatte-시퀀스-모델을-랭커-밖으로-빼낸다">LLaTTE: 시퀀스 모델을 랭커 밖으로 빼낸다</a></li><li><a href="#gem-훈련-인프라">GEM 훈련 인프라</a></li><li><a href="#gem-2026-세대">GEM 2026 세대</a></li><li><a href="#marm은-gem을-서빙한다고-말하지-않는다">MARM은 GEM을 서빙한다고 말하지 않는다</a></li></ol></li><li><a href="#두-계보가-서로를-인용하지-않는다--실측">두 계보가 서로를 인용하지 않는다</a></li><li><a href="#dv365--시퀀스를-늘리는-대신-미리-압축한다-instagram">DV365</a></li><li><a href="#통합-모델-주장을-읽는-법">&quot;통합 모델&quot; 주장을 읽는 법</a></li><li><a href="#x-vs-meta--이-주제에서의-대조">X vs Meta</a></li><li><a href="#누가-이걸-쓰는가">누가 이걸 쓰는가</a></li><li><a href="#아직-확인하지-못한-것">아직 확인하지 못한 것</a></li><li><a href="#출처">출처</a></li></ol></details></nav>
+<nav class="toc-wrap" id="toc" aria-label="목차"><details class="toc toc-long"><summary>목차<span class="toc-n">13</span></summary><ol><li><a href="#왜-이-구조인가">왜 이 구조인가</a></li><li><a href="#핵심-설계-요소">핵심 설계 요소</a><ol><li><a href="#1-시퀀스-레이아웃">1. 시퀀스 레이아웃</a></li><li><a href="#2-어텐션-마스크--설계에서-가장-중요한-부분">2. 어텐션 마스크</a></li><li><a href="#3-파라미터가-어디에-있는가">3. 파라미터가 어디에 있는가</a></li><li><a href="#4-콘텐츠는-들어가지-않는다">4. 콘텐츠는 들어가지 않는다</a></li></ol></li><li><a href="#hand-engineered-feature-제거-주장의-실제-범위">&quot;hand-engineered feature 제거&quot; 주장의 실제 범위</a></li><li><a href="#meta--트랜스포머-계보가-하나가-아니라-둘이다">Meta</a></li><li><a href="#계보-a-organic--hstu--ultra-hstu">계보 A (organic)</a><ol><li><a href="#1-피처-전체를-하나의-시계열로-합친다">1. 피처 전체를 하나의 시계열로 합친다</a></li><li><a href="#2-numerical-feature를-버리는-근거를-밝힌다">2. numerical feature를 버리는 근거를 밝힌다</a></li><li><a href="#3-retrieval과-ranking이-같은-시퀀스-위의-다른-태스크가-된다">3. retrieval과 ranking이 같은 시퀀스 위의 다른 태스크가 된다</a></li><li><a href="#4-softmax를-버리고-그-이유-두-가지를-밝힌다">4. softmax를 버리고, 그 이유 두 가지를 밝힌다</a></li><li><a href="#5-상대-위치-bias가-위치와-시간을-모두-담는다">5. 상대 위치 bias가 위치와 시간을 모두 담는다</a></li><li><a href="#6-m-falcon-x의-후보-블록-마스크와-같은-문제를-다르게-푼다">6. M-FALCON: X의 후보 블록 마스크와 같은 문제를 다르게 푼다</a></li><li><a href="#hstu의-성과-수치와-배포-지면">HSTU의 성과 수치와 배포 지면</a></li><li><a href="#ultra-hstu-2026">ULTRA-HSTU (2026)</a></li></ol></li><li><a href="#계보-b-ads--dhen--wukong--interformer--gem-서빙은-marm">계보 B (ads)</a><ol><li><a href="#llatte-시퀀스-모델을-랭커-밖으로-빼낸다">LLaTTE: 시퀀스 모델을 랭커 밖으로 빼낸다</a></li><li><a href="#gem-훈련-인프라">GEM 훈련 인프라</a></li><li><a href="#gem-2026-세대">GEM 2026 세대</a></li><li><a href="#long-memory-search-긴-이력을-전부-넣지-않고-검색해서-고른다">Long Memory Search: 긴 이력을 전부 넣지 않고 검색해서 고른다</a></li><li><a href="#marm은-gem을-서빙한다고-말하지-않는다">MARM은 GEM을 서빙한다고 말하지 않는다</a></li></ol></li><li><a href="#두-계보가-서로를-인용하지-않는다--실측">두 계보가 서로를 인용하지 않는다</a></li><li><a href="#dv365--시퀀스를-늘리는-대신-미리-압축한다-instagram">DV365</a></li><li><a href="#통합-모델-주장을-읽는-법">&quot;통합 모델&quot; 주장을 읽는 법</a></li><li><a href="#x-vs-meta--이-주제에서의-대조">X vs Meta</a></li><li><a href="#누가-이걸-쓰는가">누가 이걸 쓰는가</a></li><li><a href="#아직-확인하지-못한-것">아직 확인하지 못한 것</a></li><li><a href="#출처">출처</a></li></ol></details></nav>
 <div class="prose">
 <p>시퀀스 트랜스포머 랭킹은 유저의 행동 이력을 토큰 시퀀스로 놓고, 점수를 매길 후보들을 <strong>같은 시퀀스 뒤에 붙여서</strong> 한 번의 forward pass로 전부 채점하는 구조다. 전통적인 &quot;피처 벡터 → MLP/DCN/MaskNet&quot; 랭커와 대비된다.</p>
 <p>이 노트는 X의 Phoenix(X의 현행 프로덕션 랭킹 트랜스포머)와 Meta의 두 계보를 함께 다룬다. Meta의 계보 하나는 유기(organic, 광고가 아닌 일반 콘텐츠) 쪽에서 생성형 추천 모델 HSTU로 시작했고, 다른 하나는 광고 쪽에서 DHEN으로 시작해 GEM으로 이어진다. 노트 전체를 관통하는 기준은 두 가지다.</p>
@@ -216,7 +216,7 @@ c3    [  1    1   1   0   0   1 ]
 <p class="totop"><a href="#toc">↑ 목차</a></p>
 <h2 id="계보-b-ads--dhen--wukong--interformer--gem-서빙은-marm">계보 B (ads) — DHEN → Wukong → InterFormer → GEM, 서빙은 MARM</h2>
 <p>광고 쪽은 <strong>피처 상호작용(feature interaction, 피처끼리의 조합 효과) 계보</strong>에서 출발해 뒤늦게 시퀀스를 추가했다. HSTU와 출발점이 다르다. <span class="badge est">추정</span> — 아래 표의 발표 순서(2022 DHEN·2024 Wukong은 interaction, 2024 InterFormer부터 시퀀스)가 근거다. GEM은 Meta의 광고 추천 foundation model이고, 2026-10-13 블로그 기준 백본은 Kunlun이다. <span class="badge ok">확인</span>(<a href="#gem-2026-%EC%84%B8%EB%8C%80">GEM 2026 세대</a>)</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="표"><table><colgroup><col class="w6"><col class="w10"><col class="grow"><col></colgroup>
+<div class="tablewrap" tabindex="0" role="region" aria-label="표"><table><colgroup><col class="w6"><col><col class="grow"><col></colgroup>
 <thead>
 <tr>
 <th>연도</th>
@@ -278,6 +278,12 @@ c3    [  1    1   1   0   0   1 ]
 <td>GEM <span class="nw">2026</span> 세대</td>
 <td>백본이 InterFormer → <strong>Kunlun</strong>으로 교체. 도메인별 모델을 단일 중앙 모델로 통합, 하위 모델 전이는 LoopFM·distillation·Solaris</td>
 <td><span class="badge ok">확인</span> <a href="https://engineering.fb.com/2026/10/13/ml-applications/metas-generative-ads-model-gem-scaling-the-central-model-and-compute-engine-for-frontier-ads-ai/" target="_blank" rel="noopener">GEM <span class="nw">2026</span> 블로그</a>, <span class="nw">2026-10-13</span></td>
+</tr>
+<tr>
+<td><span class="nw">2026-12</span></td>
+<td>Long Memory Search</td>
+<td>긴 참여 이력에서 광고 요청마다 관련 구간만 검색해 랭커 피처와 재학습 예제로 쓴다. <span class="nw">2025</span>년부터 주요 광고 랭킹 모델에 배포</td>
+<td><span class="badge ok">확인</span> <a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/" target="_blank" rel="noopener">Long Memory Search 블로그</a>, <span class="nw">2026-12-04</span></td>
 </tr>
 </tbody></table></div>
 <p>GEM 블로그가 계보를 직접 밝힌다. GEM은 Wukong 구조를 확장했고, InterFormer는 시퀀스 학습과 cross-feature interaction 층을 번갈아 두는 구조다. <span class="badge ok">확인</span></p>
@@ -406,6 +412,27 @@ c3    [  1    1   1   0   0   1 ]
 <li><p>같은 주(2026-10-12)에 나온 블로그 <a href="https://engineering.fb.com/2026/10/12/ml-applications/turning-opportunistic-ai-inference-capacity-into-better-ads-recommendations/" target="_blank" rel="noopener">Turning Opportunistic AI Inference Capacity Into Better Ads Recommendations</a>는 유휴 추론 용량을 랭킹에 쓰는 방식을 설명한다. <span class="badge ok">확인</span> Rank More Ads는 용량이 생길 때 랭킹 후보를 더 많이 평가하는 방식이고, Serve Better Models는 요청을 더 큰 모델로 보내는 방식이다. <span class="badge ok">확인</span> 효과 수치는 공개하지 않았다.</p>
 </li>
 </ul>
+<h3 id="long-memory-search-긴-이력을-전부-넣지-않고-검색해서-고른다">Long Memory Search: 긴 이력을 전부 넣지 않고 검색해서 고른다</h3>
+<p>2026-12-04 블로그 기준으로 Meta 광고 랭킹은 긴 참여 이력을 시퀀스 길이로 늘리지 않고, 광고 요청마다 관련 구간을 검색해 골라 쓴다. 이 방식은 2025년부터 주요 광고 랭킹 모델에 배포돼 있다. <span class="badge ok">확인</span> — <a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/" target="_blank" rel="noopener">Meta Long Memory Search Modeling</a>, 2026-12-04 (블로그, Meta 저자 6인)</p>
+<ul>
+<li>기존 기본값은 최근 N개 이벤트나 N일만 남기는 LastN 방식이고, 블로그는 이것이 관련 있는 옛 이력을 버린다고 본다. <span class="badge ok">확인</span>(Long Memory Search 블로그)</li>
+<li>구조는 RAG(검색한 문서를 모델 입력에 덧붙이는 방식)를 그대로 옮긴 것이다. 참여 이력이 문서 코퍼스이고 광고 요청 하나가 질의다. <span class="badge ok">확인</span>(같은 블로그)<blockquote>
+<p>&quot;Similar to retrieval-augmented generation (RAG) for LLMs, it treats engagement history as a document corpus and each ad request as a query, then retrieves a subset of relevant and diverse past signals.&quot;</p>
+</blockquote>
+<ul>
+<li>인덱스 단위는 &quot;데이터 소스 하나의 일정 기간 참여 요약&quot;이고, 연속된 날을 주 단위로 묶어 저장량을 줄인다.</li>
+<li>고른 항목은 MMR(관련도와 이미 고른 항목과의 중복을 함께 따지는 다양화 기법)로 중복을 덜어 낸다.</li>
+<li>검색과 인덱싱은 요청이 오기 전에 비동기로 해 둔다.</li>
+</ul>
+</li>
+<li>검색 결과는 추론 때는 랭커의 추가 임베딩 피처로, 학습 때는 옛 학습 예제를 한 번 더 학습하는 재생(replay) 데이터로 쓴다. <span class="badge ok">확인</span>(같은 블로그) 재생의 목적은 최근 데이터로만 계속 학습할 때 생기는 망각을 막는 것이다.</li>
+<li>블로그가 밝힌 효과는 Facebook Feed·Reels 광고 CTR +1%, 전환율 +1.2%, 이력을 선형으로 늘리는 방식 대비 계산 효율 5~10배다. <span class="badge ok">확인</span>(같은 블로그) A/B 설계와 기간은 밝히지 않았다.<blockquote>
+<p>&quot;Meta Long Memory Search Modeling has enabled long history and delivered a 1% lift in click-through rate on Facebook Feed and Reels and 1.2% lift in conversion rate, while being 5-10x more efficient on compute than linear history scaling.&quot;</p>
+</blockquote>
+</li>
+<li>블로그는 검색한 항목을 &quot;user sequence models and GEM&quot;의 입력으로도 쓸 수 있다고 쓰지만, GEM에 실제로 들어갔는지는 밝히지 않았다. <span class="badge ok">확인</span>(같은 블로그) 앞으로 긴 이력을 사용자 시퀀스 모델에 고정 길이로 압축해 넣겠다는 계획도 적었다.</li>
+<li>시퀀스 길이, 조회 기간, 지연 시간 수치는 공개하지 않았고 유기 피드 이야기는 없다. <span class="badge ok">확인</span>(같은 블로그 본문에 해당 서술이 없다)</li>
+</ul>
 <h3 id="marm은-gem을-서빙한다고-말하지-않는다">MARM은 GEM을 서빙한다고 말하지 않는다</h3>
 <p>MARM 블로그 본문에 GEM은 <strong>등장하지 않는다.</strong> 사이드바 &quot;Related Posts&quot; 링크에만 있다(2026-08-09 전문 확인). MARM의 자기 규정은 요청별 라우팅과 O(1T) 파라미터 스케일링이고, 라우팅은 &quot;replaces a &#39;one-size-fits-all&#39; inference approach with intelligent request routing&quot;이라고 설명한다. <strong>&quot;MARM이 GEM을 서빙한다&quot;는 그럴듯하지만 1차 출처가 없다.</strong> <span class="badge est">추정</span> — 근거는 같은 조직, 같은 시기, 같은 광고 지면이라는 정황뿐이다.</p>
 <p class="totop"><a href="#toc">↑ 목차</a></p>
@@ -459,13 +486,14 @@ c3    [  1    1   1   0   0   1 ]
 <li>offline에서 multi-slicing과 pooling으로 임베딩 200개를 만들어 downstream 모델 15개에 공급한다. <span class="badge ok">확인</span></li>
 <li>논문은 기존 attention 계열 시퀀스 모델(HSTU 포함)에 추가로 적용해도 incremental하다고 주장한다. 즉 <strong>attention은 40K 길이에서 수확이 체감한다</strong>고 본다. <span class="badge ok">확인</span></li>
 </ul>
-<p>Meta 안에는 &quot;초장기 히스토리&quot;에 대한 답이 셋 있다. <span class="badge est">추정</span></p>
+<p>2026-12-04 블로그까지 보면 Meta 안에는 &quot;초장기 히스토리&quot;에 대한 답이 넷 있다. <span class="badge est">추정</span></p>
 <ul>
 <li>HSTU는 시퀀스를 그대로 길게 쓰고, 비용은 Stochastic Length와 M-FALCON으로 상각한다.</li>
 <li>DV365는 오프라인에서 압축해 피처로 만든다.</li>
 <li>LLaTTE는 비동기 upstream user model로 분리한다.</li>
+<li>Long Memory Search는 요청마다 관련 구간만 검색해 고른다(<a href="#long-memory-search-%EA%B8%B4-%EC%9D%B4%EB%A0%A5%EC%9D%84-%EC%A0%84%EB%B6%80-%EB%84%A3%EC%A7%80-%EC%95%8A%EA%B3%A0-%EA%B2%80%EC%83%89%ED%95%B4%EC%84%9C-%EA%B3%A0%EB%A5%B8%EB%8B%A4">위 절</a>).</li>
 </ul>
-<p>DV365와 LLaTTE는 &quot;무거운 계산을 랭커 밖으로 뺀다&quot;는 같은 형태이고, ULTRA-HSTU는 cross-attention에 기대는 최근 접근을 일반론으로 비판할 뿐 두 모델을 지목하지는 않는다. <strong>세 방향이 동시에 프로덕션에 있다.</strong> <span class="badge est">추정</span></p>
+<p>DV365, LLaTTE, Long Memory Search는 &quot;무거운 계산을 랭커 밖으로 뺀다&quot;는 같은 형태이고, ULTRA-HSTU는 cross-attention에 기대는 최근 접근을 일반론으로 비판할 뿐 이 모델들을 지목하지는 않는다. <strong>네 방향이 동시에 프로덕션에 있다.</strong> <span class="badge est">추정</span> 근거는 각 출처가 모두 배포를 진술한다는 점이고, 서로 같은 시스템의 다른 이름인지는 확인하지 못했다.</p>
 <p>X에는 이런 구분 자체가 없다. Phoenix 공개 설정의 이력 길이는 훨씬 짧고, 이력을 압축하는 장치도 코드에 없다. <span class="badge ok">확인</span> xai-org/x-algorithm, 2026</p>
 <p class="totop"><a href="#toc">↑ 목차</a></p>
 <h2 id="통합-모델-주장을-읽는-법">&quot;통합 모델&quot; 주장을 읽는 법</h2>
@@ -539,7 +567,7 @@ c3    [  1    1   1   0   0   1 ]
 </ul>
 </li>
 <li><strong>Meta (organic)</strong>: HSTU(ICML 2024)에서 ULTRA-HSTU(2026)로 이어지고, ULTRA-HSTU는 &quot;serving billions of users daily&quot;라고 쓴다. <strong>⚠ 논문이 지면을 익명화</strong>해서 어느 앱인지 확정할 수 없다. <span class="badge ok">확인</span>(존재) / <span class="badge est">추정</span>(지면) 자세한 내용은 <a href="facebook.html">facebook.md</a>에 있다.</li>
-<li><strong>Meta (ads)</strong>: DHEN → Wukong → InterFormer → GEM으로 이어지고, 시퀀스 파트는 LLaTTE다. Facebook Feed·Reels 광고에 배포되었다고 명시되어 있다. 2026-10 블로그 기준 GEM 백본은 Kunlun이고, Facebook·Instagram·Reels를 한 모델로 다룬다. <span class="badge ok">확인</span><ul>
+<li><strong>Meta (ads)</strong>: DHEN → Wukong → InterFormer → GEM으로 이어지고, 시퀀스 파트는 LLaTTE다. Facebook Feed·Reels 광고에 배포되었다고 명시되어 있다. 2026-10 블로그 기준 GEM 백본은 Kunlun이고, Facebook·Instagram·Reels를 한 모델로 다룬다. 2026-12 블로그 기준으로 주요 광고 랭킹 모델은 Long Memory Search로 긴 이력을 검색해 쓴다. <span class="badge ok">확인</span><ul>
 <li>MARM이 이 계보의 서빙을 맡는다는 1차 출처는 없다 <span class="badge est">추정</span>(<a href="#marm%EC%9D%80-gem%EC%9D%84-%EC%84%9C%EB%B9%99%ED%95%9C%EB%8B%A4%EA%B3%A0-%EB%A7%90%ED%95%98%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4">MARM 절</a>).</li>
 </ul>
 </li>
@@ -584,6 +612,7 @@ c3    [  1    1   1   0   0   1 ]
 <li><a href="https://arxiv.org/abs/2602.10016" target="_blank" rel="noopener">Kunlun: Establishing Scaling Laws for Massive-Scale Recommendation Systems through Unified Architecture Design</a> — 2026-02-10 (v3 2026-06-05), 논문. GEM 2026 세대의 백본.</li>
 <li><a href="https://engineering.fb.com/2026/10/13/ml-applications/metas-generative-ads-model-gem-scaling-the-central-model-and-compute-engine-for-frontier-ads-ai/" target="_blank" rel="noopener">Meta&#39;s Generative Ads Model (GEM): Scaling the Central Model and Compute Engine for Frontier Ads AI</a> — 2026-10-13, 블로그. InterFormer → Kunlun 교체, 단일 중앙 모델, LoopFM·Solaris.</li>
 <li><a href="https://engineering.fb.com/2026/10/12/ml-applications/turning-opportunistic-ai-inference-capacity-into-better-ads-recommendations/" target="_blank" rel="noopener">Turning Opportunistic AI Inference Capacity Into Better Ads Recommendations</a> — 2026-10-12, 블로그. 유휴 용량으로 후보 수·모델 크기를 늘리는 서빙 정책. 수치 없음.</li>
+<li><a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/" target="_blank" rel="noopener">Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling</a> — 2026-12-04, 블로그. 긴 이력을 요청마다 검색해 고르는 광고 랭킹 구조.</li>
 </ul>
 <p><strong>발언</strong></p>
 <ul>
