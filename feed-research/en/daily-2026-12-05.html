@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-05 — feed-research</title>
+<meta name="description" content="In one line: X For You's VMRanker now, by default, removes the predicted action from the score for posts labeled as soliciting replies, shares, or clicks.">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-05.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-05.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-05.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-05.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-05 — feed-research">
+<meta property="og:description" content="In one line: X For You's VMRanker now, by default, removes the predicted action from the score for posts labeled as soliciting replies, shares, or clicks.">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-05.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-05.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-05">2026-12-05</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Saturday</li>
+<li><span class="meta-k">Reading time</span>10 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-05.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>3</b></li><li class="chip">Canon files updated: <b>2</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X For You&#39;s VMRanker now, by default, removes the predicted action from the score for posts labeled as soliciting replies, shares, or clicks.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">5</span></summary><ol><li><a href="#1-action-predictions-for-engagement-bait-posts-are-dropped-by-default--x"><span class="num">1</span>Action predictions for engagement-bait posts are dropped by default — X</a></li><li><a href="#2-ads-ranking-retrieves-and-selects-from-long-history--meta"><span class="num">2</span>Ads ranking retrieves and selects from long history — Meta</a></li><li><a href="#3-re-ranking-with-business-rules-as-masks--shopee"><span class="num">3</span>Re-ranking with business rules as masks — Shopee</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>Meta published a structure that retrieves and selects from long ad engagement history for each request instead of feeding in all of it, and said it has been deployed in major ads ranking models since 2025.</li>
+<li>Shopee reported 2.58–4.66% order gains in A/B tests across six regions with an autoregressive re-ranking that injects business rules as masks.</li>
+</ul>
+<h2 id="1-action-predictions-for-engagement-bait-posts-are-dropped-by-default--x"><span class="num">1</span>Action predictions for engagement-bait posts are dropped by default — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/e7afa63da5c74739873b29ba8eda293a731f5d78" target="_blank" rel="noopener">xai-org/x-algorithm@e7afa63</a> — xAI, 2026-12-04, code. In this repository&#39;s numbering it is Gen4+74 (Gen4+N is the number these notes assigned, in order, to commits after the 2026-08-13 Gen4 release).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> The final score of X For You is the sum of per-action probabilities predicted by the ranking model Phoenix (X&#39;s production ranking Transformer), each multiplied by a weight. So engagement-bait posts such as &quot;please reply&quot; or &quot;share and get ○○&quot; can get inflated scores because their reply and share probabilities come out high. The 2026-11-21 commit introduced, switched off, a switch in VMRanker (the service that computes the weighted sum and reorders the slate with DPP) that drops the corresponding predictions for such posts, and the 2026-12-02 commit first turned on the side that sends the labels to VMRanker. This commit turns the dropping-side switch on by default as well, and adds one NSFW filter and one video carousel condition.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Posts with an engagement-bait label lose that action&#39;s score contribution</span></p></div>
+<ul>
+<li><p>The default of the switch that removes engagement-bait heads in VMRanker changed from false to true <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:339-344</code></a></p>
+<ul>
+<li>The switch is named <code>ExcludeIneligibleEngagementHeads</code>.</li>
+<li><code>VMRankerSendEngagementIneligible</code> on the home-mixer side (the service that receives For You requests, gathers candidates, and scores them), which sends the label, has already been true since the 2026-12-02 commit.</li>
+</ul>
+</li>
+<li><p>The predictions removed per label are reply for a reply label, three kinds of share for a share label, and click and post-click dwell time for a click label <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/vm-ranker/scoring/value_model.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/value_model.rs:216-240</code></a></p>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">if payload.reply_ineligible { scores.reply_score = None; }
+if payload.share_ineligible {
+    scores.share_score = None;
+    scores.share_via_dm_score = None;
+    scores.share_via_copy_link_score = None;
+}
+if payload.click_ineligible {
+    scores.click_score = None;
+    scores.click_dwell_time = None;
+}
+</code></pre></figure>
+<ul>
+<li>The labels come from the safety labels <code>PROMOTES_REPLIES</code>, <code>PROMOTES_SHARES</code>, and <code>PROMOTES_CLICKS</code>.</li>
+</ul>
+</li>
+<li><p>Public code alone cannot confirm whether this default is also on in production <span class="badge est">inferred</span>. The basis is that, unlike the home-mixer parameter file, the vm-ranker parameter file has no note that it is copied daily from the production config.</p>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. A filter that removes OON soft NSFW posts for viewers who do not consume NSFW was introduced, switched off</span></p></div>
+<ul>
+<li>When enabled, For You removes OON (accounts the viewer does not follow) posts carrying a soft NSFW (non-explicit sexual content) label unless the viewer is classified as an NSFW consumer <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs" target="_blank" rel="noopener"><code>home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs</code></a><ul>
+<li>A viewer is targeted unless the consumption level is <code>SOME_CONSUMER</code> or <code>HEAVY_CONSUMER</code>, and a viewer with no label is also targeted (lines 15-21).</li>
+<li>In-network posts and posts without a soft NSFW label are kept (lines 33-35). It does not apply to topic requests.</li>
+</ul>
+</li>
+<li>The default of the switch <code>EnableNonNsfwConsumerSoftNsfwFilter</code> is false <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:1102-1107</code></a><ul>
+<li>The viewer level is read by a new client from the user-understanding dataset <code>user_history_labels</code> with a 60ms limit. If the client cannot be built, every viewer is treated as having no label, so when the filter is on it applies to everyone.</li>
+<li>The existing new-user soft NSFW filter is still off by default, and the new filter runs right after it (<a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs" target="_blank" rel="noopener"><code>phoenix_candidate_pipeline.rs:473-474</code></a>).</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. A step that re-judges quoted posts during home hydration now always runs</span></p></div>
+<ul>
+<li>VF (visibility-filtering, a safety filter service that decides whether a post is shown to a viewer) now unconditionally runs the step that separately re-judges the quoted post at the home hydration level <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/visibility-filtering/post_evaluator.rs" target="_blank" rel="noopener"><code>visibility-filtering/post_evaluator.rs:33-38</code></a><ul>
+<li>Previously the environment variable <code>VF_QUOTE_PASS</code> selected Off, Shadow, or Serve, and Off was the default when it was unset.</li>
+<li>There are eight re-judging rules, such as when the quoted author is suspended, deactivated, or a protected account, or has blocked the quoting author.</li>
+</ul>
+</li>
+<li>Whether this step was already on as Serve in production is unknown <span class="badge est">inferred</span>. The basis is that the value of the environment variable is not in the public repository.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The video carousel removes posts with two or more attached media from its candidates. It lets a post pass when media-count information is missing <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/home-mixer/util/video_carousel.rs" target="_blank" rel="noopener"><code>home-mixer/util/video_carousel.rs:296-301</code></a></li>
+<li>A gambling-ads regulation rule was also added to the home hydration level. The code default of the rule switch is still false <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/visibility-filtering/rules/levels.rs" target="_blank" rel="noopener"><code>visibility-filtering/rules/levels.rs</code></a></li>
+<li>A path that carries a sample of the following list in Phoenix ranker requests was added; the default sample size is 0, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e7afa63da5c74739873b29ba8eda293a731f5d78/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:994-999</code></a></li>
+<li>One shadow traffic (sending the same request to an experimental model without using it in the actual response) ratio rose from 0 to 0.3. It does not affect user responses <span class="badge ok">verified</span> — line 117 of the same file.</li>
+<li>The routing cleanup of the user action aggregation client, the idempotence setting of the Thunder (in-network post store) Kafka producer, and the Phoenix teacher embedding export option (off by default) are changes with no policy change <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/e7afa63da5c74739873b29ba8eda293a731f5d78" target="_blank" rel="noopener">commit diff</a></li>
+<li>abuse-enforcement-service excludes gray-badge and government accounts from enforcement targets, and grox samples article media at 10 per post. These are not feed ranking policy changes <span class="badge ok">verified</span> — same diff.</li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> In the Phoenix section under <code>## Ranking</code>, changed the engagement-bait head exclusion bullet from &quot;off by default&quot; to &quot;on by default since the 2026-12-04 commit&quot; and moved the reference commit up to e7afa63. Removed the sentence &quot;the weighted sum is unchanged&quot; from the label-sending bullet and moved it to that section&#39;s change log line. Added an NSFW non-consumer filter bullet and a quote re-judging bullet to the filters section, a multi-media exclusion bullet to the carousel item in the feed surface section, and one row each to the source sha table and the change log summary table. Grepped topics/ and radar.md for the key terms of the earlier claim, but found no same claim.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> ⚠ Claim changed: As of the public code, X For You now removes the inflated engagement predictions of engagement-bait labeled posts from the score. x.md said, as of the 2026-12-02 commit, that &quot;the switch on the removing side is off, so the weighted sum is unchanged&quot;, but this commit turned both switches on. However, the vm-ranker default is not a mirror of the production config, so production application is left as an inference.</p></div>
+<p class="totop"><a href="#toc">↑ Contents</a></p>
+<h2 id="2-ads-ranking-retrieves-and-selects-from-long-history--meta"><span class="num">2</span>Ads ranking retrieves and selects from long history — Meta</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/" target="_blank" rel="noopener">Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling</a> — Engineering at Meta, 2026-12-04, blog post. Written by six Meta authors.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Ads ranking models use a user&#39;s past engagement history as input, and the longer the history fed in, the more storage, serving, and compute costs grow, from linear to quadratic. So the usual approach is LastN, which keeps only the most recent N events or N days and discards the relevant history before that. Training continuously on recent data alone also causes forgetting of older patterns. This blog post describes a structure that turns long history into a retrieval problem, like RAG (appending retrieved documents to the model input), and its deployment effects.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The history becomes the corpus and the ad request becomes the query</span></p></div>
+<ul>
+<li>It treats the engagement history as a document corpus and one ad request as a query, and selects only past signals that are relevant and do not overlap with each other <span class="badge ok">verified</span> — <a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/" target="_blank" rel="noopener">Long Memory Search blog</a><ul>
+<li>The query carries recency, user cohort, ad category, and topics of interest.</li>
+<li>The index unit is an engagement summary of one data source over a fixed period, and consecutive days are bundled into weeks to reduce storage.</li>
+<li>Selection uses MMR (a diversification technique that weighs relevance together with redundancy against already selected items), and relevance is measured against both the user&#39;s current interests and the ad being scored.</li>
+</ul>
+</li>
+<li>Indexing and retrieval preparation are done asynchronously before the request arrives, and quantized representations are looked up by nearest neighbors in a vector index <span class="badge ok">verified</span> — same post.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. The same retrieval result is used both as an inference feature and as retraining data</span></p></div>
+<ul>
+<li>At inference, the retrieved past embeddings are used as an additional ranker feature; in training, old training examples are loaded and trained on again in a second training stage <span class="badge ok">verified</span> — same post.<ul>
+<li>The blog says the retrieval result could also be used as input to &quot;user sequence models and GEM&quot;. It does not disclose whether it actually entered GEM (Meta&#39;s ads recommendation foundation model).</li>
+</ul>
+</li>
+<li>It says the approach has been deployed in major ads ranking models since 2025 and produced +1% CTR and +1.2% conversion rate for Facebook Feed and Reels ads <span class="badge ok">verified</span> — same post.<ul>
+<li>It says compute efficiency is 5–10× that of extending the history linearly, and that NE (normalized entropy, a prediction loss where lower is better) of the CTR and CVR models is also better.</li>
+<li>It does not disclose the A/B design and duration, sequence length, or latency figures.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;Meta Long Memory Search Modeling has been deployed into production for major ads ranking models since 2025. In production, selective long-horizon learning delivered a 1% click-through rate lift for ads on Facebook Feed and Reels.&quot;
+— <a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/" target="_blank" rel="noopener">Meta Long Memory Search Modeling</a> (blog), 2026-12-04</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="sequence-transformer-ranking.html">topics/sequence-transformer-ranking.md</a> Added a 2026-12 row to the lineage B table and wrote a new Long Memory Search section after the GEM 2026 generation section. Changed the sentence &quot;there are three answers to ultra-long history&quot; in the DV365 section to four, and updated the Meta (ads) bullet under Who uses this and the sources.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> One more way of handling long history on the Meta ads side is now confirmed: it neither lengthens nor compresses the history but selects from it for each request. HSTU feeds it in at full length, DV365 compresses it in advance, and LLaTTE separates it out into an upstream model, whereas this approach selects by retrieval. Organic feeds are not discussed, so it was not folded into the Facebook and Instagram organic ranking canon.</p></div>
+<p class="totop"><a href="#toc">↑ Contents</a></p>
+<h2 id="3-re-ranking-with-business-rules-as-masks--shopee"><span class="num">3</span>Re-ranking with business rules as masks — Shopee</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.04447" target="_blank" rel="noopener">Efficient Business-Controllable Autoregressive Re-ranking for Industrial Recommendation</a> — Shopee, 2026-12-02 v1, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> In re-ranking (the stage that reorders the final impression order of candidates chosen by ranking scores), business rules such as &quot;no consecutive items from the same seller&quot; are often applied as post-processing outside the model. Then the order the model chose is broken by the rules, and the serving path becomes more complex. This paper puts the rules into the re-ranking model as masks in an autoregressive approach (choosing each next slot after seeing the results already chosen for the earlier slots).</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Rules are handled as masks inside one serving graph</span></p></div>
+<ul>
+<li>It keeps per-candidate scores in every round and injects business rules as attention masks, feasibility masks, and input coefficients <span class="badge ok">verified</span> — <a href="https://arxiv.org/abs/2612.04447" target="_blank" rel="noopener">arXiv 2612.04447</a><ul>
+<li>The Off-Diagonal Transformer removes the candidate-side KV projection and the attention to itself, reducing the cost per round.</li>
+<li>It reports graph execution latency under 7.5ms on an L40S.</li>
+</ul>
+</li>
+<li>It ran A/B tests in six regions, one week per region at 3% of traffic, and deployed to product detail page recommendation in all regions <span class="badge ok">verified</span> — same paper.<ul>
+<li>It also says it was fully deployed to Indonesia Daily Discover (a feed-style surface).</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;Online A/B tests across six regions show Order gains of 2.58%-4.66% and GMV gains of 2.38%-5.80%.&quot;
+— <a href="https://arxiv.org/abs/2612.04447" target="_blank" rel="noopener">arXiv 2612.04447</a> (paper abstract), 2026-12-02</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="radar.html">radar.md</a> Added an entry under new this month.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> This is a deployment case of a platform moving re-ranking rules into the model. It has no direct relation to the tracked services, so it goes in the radar.</p></div>
+<p class="totop"><a href="#toc">↑ Contents</a></p>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#shopee--autoregressive-re-ranking-with-business-rules-as-masks">Shopee — autoregressive re-ranking with business rules as masks</a> — <a href="https://arxiv.org/abs/2612.04447" target="_blank" rel="noopener">arXiv 2612.04447</a></li>
+</ul>
+<p class="totop"><a href="#toc">↑ Contents</a></p>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Whether the vm-ranker engagement-bait head exclusion is also on in production — the vm-ranker parameters have no production mirror note, so <span class="badge est">inferred</span> remains.</li>
+<li>The Phoenix teacher embedding export and the ads action enum in the same X commit — they are on the serving infrastructure side, so I did not read them in detail this time.</li>
+<li>Whether Meta Long Memory Search actually entered GEM&#39;s input — the blog only said it is possible.</li>
+</ul></div>
+<p class="totop"><a href="#toc">↑ Contents</a></p>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-04.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-04</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-05.html" data-title="일일 리포트 2026-12-05"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
