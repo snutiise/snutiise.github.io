@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일일 리포트 2026-12-06 — feed-research</title>
+<meta name="description" content="한 줄: X For You의 VMRanker가 운영 설정으로 유저별 편향 보정을 켜고, 홈믹서가 보낸 점수 대신 자기 가중합을 계산해 다양성 재정렬에 넣기 시작했다.">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/daily-2026-12-06.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="일일 리포트 2026-12-06 — feed-research">
+<meta property="og:description" content="한 줄: X For You의 VMRanker가 운영 설정으로 유저별 편향 보정을 켜고, 홈믹서가 보낸 점수 대신 자기 가중합을 계산해 다양성 재정렬에 넣기 시작했다.">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/daily-2026-12-06.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/">0x00</a>
+<nav class="site-nav" aria-label="주 메뉴"><ul>
+<li><a href="/posts/">글</a></li>
+<li><a href="/series/">시리즈</a></li>
+<li><a href="/tags/">태그</a></li>
+<li><a href="/feed-research/">리서치</a></li>
+<li><a href="/about/">소개</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/en/" hreflang="en" lang="en" aria-label="English (EN)"><span aria-hidden="true" lang="ko">한</span><span>EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">리서치</a> / <a href="daily.html">일일 리포트</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-06">2026-12-06</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">요일</span>일요일</li>
+<li><span class="meta-k">읽는 시간</span>10분</li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">읽은 자료 <b>1</b>건</li><li class="chip">정본 반영 <b>2</b>개 파일</li><li class="chip">레이더 <b>0</b>건</li></ul>
+<div class="lead"><span class="lb">한 줄 요약</span>X For You의 VMRanker가 운영 설정으로 유저별 편향 보정을 켜고, 홈믹서가 보낸 점수 대신 자기 가중합을 계산해 다양성 재정렬에 넣기 시작했다.</div>
+</div>
+<div class="prose">
+<h2 id="1-vmranker가-유저별-보정과-자체-가중합을-켰다--x"><span class="num">1</span>VMRanker가 유저별 보정과 자체 가중합을 켰다 — X</h2>
+<div class="blk src"><p><span class="lbl">자료</span> <a href="https://github.com/xai-org/x-algorithm/commit/e19d150d054046b0df526ebd21ac50d818167626" target="_blank" rel="noopener">xai-org/x-algorithm@e19d150</a> — xAI, 2026-12-05, 코드. 이 노트들이 붙인 번호로는 4세대+75다(4세대+N은 2026-08-13 4세대 공개 뒤의 커밋에 이 노트들이 차례로 붙인 번호다).</p></div>
+<div class="blk ctx"><p><span class="lbl">배경</span> X For You 피드는 home-mixer(For You 응답을 조립하는 X의 서비스)가 후보를 모으고, Phoenix(Grok 기반 랭킹 트랜스포머)가 후보마다 좋아요·답글 같은 행동 확률을 예측한 뒤, 이 확률에 행동별 가중치를 곱해 더한 점수로 순서를 정한다. 그 뒤 VMRanker(홈믹서가 gRPC로 부르는, 최종 점수와 다양성 재정렬을 맡는 별도 서비스)가 DPP(Determinantal Point Process, 점수와 후보 간 유사도를 함께 보고 묶음 단위로 고르는 다양성 장치)로 최종 순서를 다시 짠다. home-mixer의 파라미터 파일은 운영 기본값을 매일 옮겨 적는 크론 미러(cron 스크립트가 운영 설정값을 레포 코드 기본값으로 덮어쓰는 파일)였지만, vm-ranker 파라미터 파일에는 그런 표기가 없어 거기 적힌 값이 운영값인지 알 수 없었다. 이번 커밋은 vm-ranker 파라미터 파일을 운영 미러로 바꾸면서, 그동안 코드 기본값으로 꺼져 있던 VMRanker의 자체 가중합과 유저별 편향 보정이 운영에서는 켜져 있음을 드러냈다.</p></div>
+<div class="blk find"><p><span class="lbl">새로 알게 된 것</span><span class="blk-t">A. vm-ranker 파라미터 파일이 운영 미러가 됐고, 가중치가 home-mixer 미러와 같아졌다</span></p></div>
+<ul>
+<li><p>vm-ranker 파라미터 파일 맨 위에 home-mixer와 같은 형식의 운영 미러 헤더가 붙었다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:1</code></a>.</p>
+<ul>
+<li>sync 시각은 2026-12-04T16:00:31Z로, 같은 커밋의 home-mixer 미러 sync 시각과 같다.</li>
+</ul>
+</li>
+<li><p>갈려 있던 가중치 여덟 개가 home-mixer 미러 값으로 맞춰졌고, 0이던 체류 초 항 두 개에 값이 생겼다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:4-137</code></a>.</p>
+<ul>
+<li>video_continuation(영상을 열 확률 × 이어 볼 예상 초)과 profile_visit_secs(프로필 클릭 확률 × 프로필 체류 예상 초)는 home-mixer 미러에 없는 param이다.</li>
+<li>새-작성자 부스트(노출이 적은 포스트에 더하는 가산값)는 vm-ranker 쪽에서 OON(팔로우하지 않은 계정의) 후보에도 붙는다. home-mixer 쪽 설정은 인네트워크 전용이다.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-text" data-lang="text">favorite              0.5    → 0.708     video_open        0.07  → 0.0
+click                 0.3    → 0.274     share             2.0   → 2.118
+cont_dwell_time       0.004  → 0.0075    cont_click_dwell  0.4   → 0.385
+post_unexplored       0.02   → 0.015     not_interested  −47.52  → −55.72
+video_continuation    0.0    → 0.005     profile_visit_secs 0.0  → 0.01
+post_unexplored_include_out_of_network   false → true
+</code></pre></figure>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">새로 알게 된 것</span><span class="blk-t">B. VMRanker는 홈믹서가 보낸 점수 대신 자기 가중합으로 DPP를 돌린다</span></p></div>
+<ul>
+<li>운영 미러에서 VMRanker가 value model(행동 확률의 가중합 점수)을 직접 계산하는 스위치가 켜져 있다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:301-306</code></a>.<ul>
+<li>스위치 이름은 <code>ComputeValueModel</code>이고, 2026-09-23 커밋(4세대+27)에서 기본 false로 생겼다.</li>
+</ul>
+</li>
+<li>이 스위치가 켜지면 VMRanker는 자기가 계산한 점수를 DPP 입력으로 쓰고, 계산 결과가 없을 때만 요청에 실린 점수를 쓴다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/scoring/mod.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/mod.rs:45-121</code></a>.<ul>
+<li><code>served_pre_dpp_scores</code>가 value model 출력이 있으면 그 점수를, 없으면 <code>req.candidates[].score</code>를 고른다(같은 파일 153-160행).</li>
+<li>그래서 홈믹서의 로컬 가중합은 대체값 역할로 물러났다고 본다 <span class="badge est">추정</span>. 홈믹서 쪽 호출 코드는 이번에 다시 읽지 않았다.</li>
+</ul>
+</li>
+<li>같은 sync에서 슬라이딩 창 DPP(최근 본 포스트와의 거리에 따라 유사도를 감쇠하는 방식)의 세부 값이 채워졌지만, 창 크기가 0이라 꺼져 있다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:332-344</code></a>.<ul>
+<li>반감 거리 <code>DppWindowHalfDistance=2.5</code>, 같은 SID(semantic ID, 콘텐츠를 계층 코드로 묶은 식별자) 1단계 가산 <code>DppWindowSidLambda=0.5</code>, 창 크기 <code>DppWindow=0</code>이다.</li>
+<li>창 크기 0이면 창을 만들지 않는다 — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/scoring/mod.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/mod.rs:65-72</code></a>.</li>
+</ul>
+</li>
+<li>DPP 기본 설정(on, θ 0.65, 상위 150개, topic 요청 생략)은 운영 미러에서도 그대로다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:307-325</code></a>.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">새로 알게 된 것</span><span class="blk-t">C. 유저별 편향 보정이 운영에서 켜져 있다</span></p></div>
+<ul>
+<li>뷰어마다 행동 성향을 예측해 Phoenix 확률에서 그 성향만큼 덜어 내는 보정이 운영 미러에서 켜져 있다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:363-404</code></a>.<ul>
+<li>보정은 logit(확률의 로그 오즈)에서 &quot;유저 예측 logit − 지면 전역 logit&quot;을 ±clip으로 자른 만큼 뺀다. 방식은 <a href="daily-2026-11-26.html">daily 2026-11-26</a>에 있다.</li>
+<li>값은 <code>UserDebiasEnabled=true</code>, 혼합 비율 <code>UserDebiasAlpha=1.0</code>, <code>UserDebiasClipLogit=1.0</code>이다. 코드 기본값은 off, 0.0, 2.0이었다.</li>
+<li>대상 헤드는 <code>fav,reply,retweet,quote,click,share,share_copylink,share_dm</code> 여덟 개다.</li>
+<li>보정 모델 파일은 <code>UserDebiasMaxArtifactAgeSecs=86400</code>이라 24시간까지 낡아도 쓴다. 코드 기본값은 1시간이었다.</li>
+</ul>
+</li>
+<li>전날 운영 여부를 추정으로 남긴 참여 유도 헤드 제외도 운영 미러에서 true다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:345-350</code></a>.</li>
+<li>부정성 감점과 콘텐츠 중복 제거는 운영 미러에서도 off다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:351-410</code></a>.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">새로 알게 된 것</span><span class="blk-t">D. 영상 완주 예측은 따로 더하는 항에서 영상 이어 보기 항의 배수로 바뀌었다</span></p></div>
+<ul>
+<li>30초를 넘는 영상의 완주 확률은 이제 영상 이어 보기 항에 곱하는 배수로만 쓰인다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/xai-value-model/scoring.rs" target="_blank" rel="noopener"><code>xai-value-model/scoring.rs:128-136, 213-217</code></a>.<ul>
+<li>식은 <code>video_continuation 항 × (1 + completion_weight × clamp(P(completion), 0, 1))</code>이다. 확률이 NaN이면 배수는 1이다.</li>
+<li>가중합 항 목록이 31개에서 30개로 줄었고, 양수 가중치 합에서도 completion이 빠졌다(<a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/xai-value-model/weights.rs" target="_blank" rel="noopener"><code>xai-value-model/weights.rs</code></a>).</li>
+<li>completion 가중은 두 미러 모두 0.0이라 지금 점수에는 영향이 없다.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">새로 알게 된 것</span><span class="blk-t">그 밖의 변경</span></p></div>
+<ul>
+<li>캐러셀을 탭하지 않고 정해진 횟수 이상 지나친 뷰어에게 마지막 노출 뒤 240분 동안 영상 캐러셀을 숨기는 백오프가 생겼다. 횟수 기본값이 0이라 꺼져 있다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/query_hydrators/video_carousel_backoff_query_hydrator.rs" target="_blank" rel="noopener"><code>video_carousel_backoff_query_hydrator.rs</code></a><ul>
+<li>최근 3일 노출 기록 가운데 마지막 탭 이후의 것만 세고, 10분 넘게 떨어진 노출을 서로 다른 캐러셀로 센다.</li>
+</ul>
+</li>
+<li>같은 응답의 유기 포스트 작성자, 리포스트 원작자, 답글 체인 상위 작성자와 같은 계정의 광고를 빼는 필터가 기본 off로 생겼다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/filters/organic_same_author_ad_filter.rs" target="_blank" rel="noopener"><code>organic_same_author_ad_filter.rs</code></a><ul>
+<li>For You, Following, 순위형 Following 파이프라인에 모두 들어갔다. 스위치는 <code>EnableOrganicSameAuthorAdFilter</code>다.</li>
+</ul>
+</li>
+<li>학습용 랭커 요청 기록에 몰입형 지면 참여 집계를 싣는 스위치가 home-mixer 운영 미러에서 on이 됐다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1139-1143</code></a></li>
+<li>팔로우 수 기반 Phoenix 섀도 트래픽 클러스터 목록에 <code>Experiment7Fou:768</code>이 들어갔다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:127-132</code></a></li>
+<li>SID retrieval과 VMRanker의 서비스 디스커버리 이름 끝에 <code>.xai</code>가 붙었다. 정책 변화는 없다 <span class="badge ok">확인</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/clients/vm_ranker_client.rs" target="_blank" rel="noopener"><code>clients/vm_ranker_client.rs</code></a></li>
+</ul>
+<blockquote>
+<p>&quot;// mirrored from config feature-switch defaults; last sync 2026-12-04T16:00:31Z&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:1</code></a>, 2026-12-05 (코드)</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">정본 반영</span> <a href="x.html">services/x.md</a> <code>## 한 줄 요약</code>을 이 커밋 기준으로 다시 써서 VMRanker의 유저별 보정을 넣었고, <code>## 랭킹</code> 도입에 vm-ranker 미러와 자체 가중합 문장을 더했다. Phoenix 절에서는 DPP 설정 불릿에 운영 미러 값과 슬라이딩 창 값을 적고, 자체 가중합 불릿을 새로 두고, 유저별 보정의 &quot;기본 off&quot; 문장을 운영 on으로 고치고, 참여 유도 헤드 제외의 <span class="badge est">추정</span> 문장을 <span class="badge ok">확인</span>으로 바꿨다. 가중치 표의 여덟 행을 &quot;두 미러 모두&quot;로, video_continuation·profile_visit_secs 행을 vm-ranker 값으로, completion 행을 배수 설명으로 고쳤고, 표 아래에 이전 vm-ranker 값을 변경 이력으로 옮겼다. 새-작성자 부스트 표, 캐러셀 항목의 백오프 불릿, 광고 절의 같은 작성자 광고 필터 불릿, 열린 질문 &quot;미러 갈림&quot; 항목의 해소 불릿, 기준 커밋 표와 커밋 요약표의 행을 더했다. <a href="multi-task-ranking.html">topics/multi-task-ranking.md</a> X 항목의 &quot;보정 기본 off&quot; 문장을 운영 on으로 고쳤다.</p></div>
+<div class="blk why"><p><span class="lbl">의미</span> ⚠ 주장 변경: X의 VMRanker는 홈믹서 점수를 받아 다양성만 조정하는 단계가 아니라, 유저별로 보정한 확률로 점수를 다시 내는 실제 랭킹 단계다. 근거는 이번에 운영 미러로 바뀐 vm-ranker 파라미터 파일이 자체 가중합과 보정을 모두 켜 두었다는 점이다. 다만 이 값들이 언제부터 운영에서 켜져 있었는지는 이번 커밋만으로는 알 수 없다.</p></div>
+<h2 id="다음에-볼-것">다음에 볼 것</h2>
+<div class="next"><ul>
+<li>홈믹서 VMRanker 스코어러가 자체 가중합 결과와 로컬 가중합을 어떻게 다루는지 — 홈믹서 점수가 대체값으로 물러났다는 판단이 <span class="badge est">추정</span>이다.</li>
+<li>같은 커밋의 abuse-enforcement 초대 답글 규칙, safety-label-source 캐시, VF 아티클 규칙 변경 — 이번에는 랭킹 쪽만 읽었다.</li>
+<li>vm-ranker 미러로 드러난 유저별 보정이 언제 켜졌는지 — 이전 커밋의 vm-ranker 값은 코드 기본값이라 운영 이력을 알 수 없다.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="이전·다음 리포트"><a class="pg-prev" href="daily-2026-12-05.html" rel="prev"><span class="pg-k">← 이전 리포트</span><span class="pg-v mono">2026-12-05</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">댓글</h2>
+<button type="button" class="btn" id="load-comments">댓글 보기 (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-06.html" data-title="일일 리포트 2026-12-06"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
