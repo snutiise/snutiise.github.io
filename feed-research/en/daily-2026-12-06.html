@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-06 — feed-research</title>
+<meta name="description" content="In one line: X For You's VMRanker turned on per-user bias correction in its production settings and started computing its own weighted sum, instead of the…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-06.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-06.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-06.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-06.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-06 — feed-research">
+<meta property="og:description" content="In one line: X For You's VMRanker turned on per-user bias correction in its production settings and started computing its own weighted sum, instead of the…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-06.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-06.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-06">2026-12-06</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Sunday</li>
+<li><span class="meta-k">Reading time</span>8 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-06.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>2</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X For You&#39;s VMRanker turned on per-user bias correction in its production settings and started computing its own weighted sum, instead of the score home-mixer sends, for diversity reordering.</div>
+</div>
+<div class="prose">
+<h2 id="1-vmranker-turned-on-per-user-correction-and-its-own-weighted-sum--x"><span class="num">1</span>VMRanker turned on per-user correction and its own weighted sum — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/e19d150d054046b0df526ebd21ac50d818167626" target="_blank" rel="noopener">xai-org/x-algorithm@e19d150</a> — xAI, 2026-12-05, code. In this repository&#39;s numbering it is Gen4+75 (Gen4+N is the number these notes assigned in order to commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> In the X For You feed, home-mixer (X&#39;s service that assembles the For You response) gathers candidates, and Phoenix (a Grok-based ranking Transformer) predicts action probabilities such as like and reply for each candidate. The order is then set by a score that multiplies these probabilities by per-action weights and sums them. After that, VMRanker (a separate service that home-mixer calls over gRPC and that handles the final score and diversity reordering) rebuilds the final order with DPP (Determinantal Point Process, a diversity mechanism that picks items in groups by looking at scores and similarity between candidates together). The home-mixer parameter file was a cron mirror of production defaults copied daily (a file where a cron script overwrites production settings onto the repo&#39;s code defaults), but the vm-ranker parameter file had no such marking, so it was unclear whether the values there were production values. This commit turns the vm-ranker parameter file into a production mirror, and in doing so shows that VMRanker&#39;s own weighted sum and per-user bias correction, which had been off as code defaults, are on in production.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The vm-ranker parameter file became a production mirror, and its weights now match the home-mixer mirror</span></p></div>
+<ul>
+<li><p>A production-mirror header in the same format as home-mixer was added at the top of the vm-ranker parameter file <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:1</code></a>.</p>
+<ul>
+<li>The sync time is 2026-12-04T16:00:31Z, the same as the home-mixer mirror sync time in the same commit.</li>
+</ul>
+</li>
+<li><p>Eight weights that had diverged were aligned to the home-mixer mirror values, and two dwell-second terms that were 0 now have values <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:4-137</code></a>.</p>
+<ul>
+<li>video_continuation (probability of opening a video × expected seconds of continued watching) and profile_visit_secs (probability of a profile click × expected seconds on the profile) are params that the home-mixer mirror does not have.</li>
+<li>The new-author boost (an additive value for posts with few impressions) is also applied on the vm-ranker side to OON (from accounts the viewer does not follow) candidates. The home-mixer setting is in-network only.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-text" data-lang="text">favorite              0.5    → 0.708     video_open        0.07  → 0.0
+click                 0.3    → 0.274     share             2.0   → 2.118
+cont_dwell_time       0.004  → 0.0075    cont_click_dwell  0.4   → 0.385
+post_unexplored       0.02   → 0.015     not_interested  −47.52  → −55.72
+video_continuation    0.0    → 0.005     profile_visit_secs 0.0  → 0.01
+post_unexplored_include_out_of_network   false → true
+</code></pre></figure>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. VMRanker runs DPP on its own weighted sum instead of the score home-mixer sends</span></p></div>
+<ul>
+<li>In the production mirror, the switch that makes VMRanker compute the value model (the weighted-sum score of action probabilities) directly is on <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:301-306</code></a>.<ul>
+<li>The switch is named <code>ComputeValueModel</code>, and it was introduced, false by default, in the 2026-09-23 commit (Gen4+27).</li>
+</ul>
+</li>
+<li>When this switch is on, VMRanker uses the score it computed as the DPP input, and uses the score carried in the request only when there is no computed result <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/scoring/mod.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/mod.rs:45-121</code></a>.<ul>
+<li><code>served_pre_dpp_scores</code> picks the value model output if it exists, and <code>req.candidates[].score</code> otherwise (lines 153-160 of the same file).</li>
+<li>We infer that home-mixer&#39;s local weighted sum has therefore stepped back to a fallback role <span class="badge est">inferred</span>. The home-mixer call code was not read again this time.</li>
+</ul>
+</li>
+<li>In the same sync, the detail values of the sliding-window DPP (an approach that decays similarity according to the distance from recently seen posts) were filled in, but it is off because the window size is 0 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:332-344</code></a>.<ul>
+<li>The half-distance <code>DppWindowHalfDistance=2.5</code>, the first-level addition for the same SID (semantic ID, an identifier that groups content by hierarchical codes) <code>DppWindowSidLambda=0.5</code>, and the window size <code>DppWindow=0</code>.</li>
+<li>A window size of 0 means no window is built — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/scoring/mod.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/mod.rs:65-72</code></a>.</li>
+</ul>
+</li>
+<li>The default DPP settings (on, θ 0.65, top 150, topic request skipped) are unchanged in the production mirror <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:307-325</code></a>.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. Per-user bias correction is on in production</span></p></div>
+<ul>
+<li>The correction that predicts each viewer&#39;s action tendency and subtracts that tendency from the Phoenix probabilities is on in the production mirror <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:363-404</code></a>.<ul>
+<li>The correction subtracts &quot;user predicted logit − surface-global logit&quot; clipped to ±clip from the logit (the log odds of the probability). The approach is described in <a href="daily-2026-11-26.html">daily 2026-11-26</a>.</li>
+<li>The values are <code>UserDebiasEnabled=true</code>, mixing ratio <code>UserDebiasAlpha=1.0</code>, and <code>UserDebiasClipLogit=1.0</code>. The code defaults were off, 0.0, and 2.0.</li>
+<li>The target heads are eight: <code>fav,reply,retweet,quote,click,share,share_copylink,share_dm</code>.</li>
+<li>With <code>UserDebiasMaxArtifactAgeSecs=86400</code>, the correction model file is used even if it is up to 24 hours old. The code default was 1 hour.</li>
+</ul>
+</li>
+<li>The exclusion of engagement-bait heads, whose production status was left as an inference the previous day, is also true in the production mirror <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:345-350</code></a>.</li>
+<li>The negativity penalty and content dedup are also off in the production mirror <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:351-410</code></a>.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">D. Video completion prediction changed from a separately added term to a multiplier on the video continuation term</span></p></div>
+<ul>
+<li>The completion probability for videos longer than 30 seconds is now used only as a multiplier on the video continuation term <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/xai-value-model/scoring.rs" target="_blank" rel="noopener"><code>xai-value-model/scoring.rs:128-136, 213-217</code></a>.<ul>
+<li>The formula is <code>video_continuation term × (1 + completion_weight × clamp(P(completion), 0, 1))</code>. If the probability is NaN, the multiplier is 1.</li>
+<li>The weighted-sum term list shrank from 31 to 30, and completion was also removed from the sum of positive weights (<a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/xai-value-model/weights.rs" target="_blank" rel="noopener"><code>xai-value-model/weights.rs</code></a>).</li>
+<li>The completion weight is 0.0 in both mirrors, so it currently has no effect on the score.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>Added a backoff that hides the video carousel for 240 minutes after the last impression from viewers who passed a carousel without tapping it a set number of times or more. The count default is 0, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/query_hydrators/video_carousel_backoff_query_hydrator.rs" target="_blank" rel="noopener"><code>video_carousel_backoff_query_hydrator.rs</code></a><ul>
+<li>It counts only impressions after the last tap among those in the last 3 days, and counts impressions more than 10 minutes apart as different carousels.</li>
+</ul>
+</li>
+<li>Added, off by default, a filter that removes ads from the same account as an organic post author, a repost original author, or a top author in a reply chain in the same response <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/filters/organic_same_author_ad_filter.rs" target="_blank" rel="noopener"><code>organic_same_author_ad_filter.rs</code></a><ul>
+<li>It was added to the For You, Following, and ranked Following pipelines. The switch is <code>EnableOrganicSameAuthorAdFilter</code>.</li>
+</ul>
+</li>
+<li>The switch that records immersive-surface engagement aggregates in training ranker request logs was turned on in the home-mixer production mirror <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1139-1143</code></a></li>
+<li><code>Experiment7Fou:768</code> was added to the list of follow-count-based Phoenix shadow traffic clusters <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:127-132</code></a></li>
+<li>A <code>.xai</code> suffix was added to the service discovery names of SID retrieval and VMRanker. There is no policy change <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/home-mixer/clients/vm_ranker_client.rs" target="_blank" rel="noopener"><code>clients/vm_ranker_client.rs</code></a></li>
+</ul>
+<blockquote>
+<p>&quot;// mirrored from config feature-switch defaults; last sync 2026-12-04T16:00:31Z&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/e19d150d054046b0df526ebd21ac50d818167626/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:1</code></a>, 2026-12-05 (code)</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> Rewrote <code>## Summary</code> of <a href="x.html">services/x.md</a> as of this commit to include VMRanker&#39;s per-user correction, and added the vm-ranker mirror and own-weighted-sum sentences to the <code>## Ranking</code> intro. In the Phoenix section, it recorded the production mirror values and sliding-window values in the DPP settings bullet, added a new own-weighted-sum bullet, changed the &quot;off by default&quot; sentence for per-user correction to on in production, and changed the <span class="badge est">inferred</span> sentence on the engagement-bait head exclusion to <span class="badge ok">verified</span>. It changed eight rows of the weights table to &quot;both mirrors&quot;, the video_continuation and profile_visit_secs rows to the vm-ranker values, and the completion row to the multiplier explanation, and moved the previous vm-ranker values below the table as a change log. It added a new-author boost table, a backoff bullet in the carousel item, a same-author ad filter bullet in the ads section, a resolution bullet for the open question &quot;mirror divergence&quot;, and rows in the reference commit table and the commit summary table. It changed the &quot;correction off by default&quot; sentence in the X item of <a href="multi-task-ranking.html">topics/multi-task-ranking.md</a> to on in production.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> ⚠ Claim changed: X&#39;s VMRanker is not a stage that receives the home-mixer score and only adjusts diversity, but an actual ranking stage that re-scores with probabilities corrected per user. The evidence is that the vm-ranker parameter file, now a production mirror, turns on both its own weighted sum and the correction. However, this commit alone does not show since when these values have been on in production.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>How the home-mixer VMRanker scorer handles its own weighted-sum result and the local weighted sum — the judgment that the home-mixer score has stepped back to a fallback is <span class="badge est">inferred</span>.</li>
+<li>Changes in the same commit to the abuse-enforcement invite reply rule, the safety-label-source cache, and the VF article rule — only the ranking side was read this time.</li>
+<li>When the per-user correction revealed by the vm-ranker mirror was turned on — the vm-ranker values in the previous commit were code defaults, so the production history is unknown.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-05.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-05</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-06.html" data-title="일일 리포트 2026-12-06"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
