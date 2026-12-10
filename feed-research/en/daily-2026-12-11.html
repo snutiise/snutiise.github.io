@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-11 — feed-research</title>
+<meta name="description" content="In one line: X turned on in production a dedup that keeps only one candidate per original post or media just before the For You slate is reordered.">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-11.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-11.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-11.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-11.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-11 — feed-research">
+<meta property="og:description" content="In one line: X turned on in production a dedup that keeps only one candidate per original post or media just before the For You slate is reordered.">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-11.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-11.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-11">2026-12-11</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Friday</li>
+<li><span class="meta-k">Reading time</span>5 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-11.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X turned on in production a dedup that keeps only one candidate per original post or media just before the For You slate is reordered.</div>
+</div>
+<div class="prose">
+<h2 id="1-content-dedup-just-before-re-ranking-is-now-on-in-production--x"><span class="num">1</span>Content dedup just before re-ranking is now on in production — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/26cc435747ccf318aa57aba1aa4d0e2960405f91" target="_blank" rel="noopener">xai-org/x-algorithm@26cc435</a> — xAI, 2026-12-10, code. In these notes&#39; numbering, this is Gen4+Gen78.4+N is the number these notes assigned in order to commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> In the X For You feed, home-mixer (X&#39;s service that assembles the For You response) collects candidates and scores them with predictions from Phoenix (a Grok-based ranking Transformer). Then VMRanker (the slate re-ranking service) sets the final order with DPP (Determinantal Point Process, a diversity method that selects a set so that similar candidates are not picked together). The parameter files of home-mixer and vm-ranker are production mirrors that copy the production defaults, so each commit shows which switches are on in production. The 2026-12-02 commit (Gen4+72) introduced, off by default, a dedup that keeps only one candidate with the same content right before DPP. This commit reflects the production config sync of 2026-12-09 16:00 UTC, turns that dedup on, and changes the dedup criterion and the hide period of the video carousel (a module that bundles vertical videos into the 6th slot of For You; the carousel itself is off by default).</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Candidates with the same original post or the same media now survive only once in the production feed</span></p></div>
+<ul>
+<li>The VMRanker content dedup switch is now on by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/26cc435747ccf318aa57aba1aa4d0e2960405f91/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:351-362</code></a><ul>
+<li><code>ContentDedupEnabled</code> changed from false to true. <code>ContentDedupUseMd5</code>, which also compares by MD5 hash, was already true.</li>
+</ul>
+</li>
+<li>The switch with which home-mixer puts the inputs needed for the duplicate check into the VMRanker request was also turned on in the same sync <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/26cc435747ccf318aa57aba1aa4d0e2960405f91/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:736-741</code></a><ul>
+<li><code>VMRankerSendContentDedupInputs</code> changed from false to true. Both switches must be on for the dedup to work, so this sync changes the actual behavior.</li>
+</ul>
+</li>
+<li>The duplicate criterion is the same as in the 2026-12-02 commit <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/134239ebb5283c0bc824e76800ceb1e2a0a092ec/vm-ranker/scoring/content_dedup.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/content_dedup.rs</code></a><ul>
+<li>Scanning in score order, it drops a candidate if it shares any of the original post id, media id, or media MD5 hash with a candidate already kept.</li>
+<li>A repost is compared by its original id, and a quote post and a post that is the media source count as the same original.</li>
+<li>It also runs in the same order on the path where the VMRanker call fails and home-mixer scores with a weighted sum instead (<a href="daily-2026-12-03.html">daily 2026-12-03</a>).</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. The carousel&#39;s embedding dedup threshold became looser, and the see-less hide period grew to 30 days</span></p></div>
+<ul>
+<li>The threshold for skipping videos whose embedding is similar to a video already picked in the carousel rose from a cosine similarity of 0.72 to 0.75 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/26cc435747ccf318aa57aba1aa4d0e2960405f91/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:1672-1695</code></a><ul>
+<li>Because the threshold is higher, only more similar videos are filtered out.</li>
+<li>The embedding version read in the same sync changed from <code>v8_search_1</code> to <code>v8_search_video_1</code>. The same version name appears in the carousel CTR model name (<code>lr_v8_search_video_1_2026-11-03_no_high_risk</code>) (<a href="daily-2026-11-08.html">daily 2026-11-08</a>).</li>
+</ul>
+</li>
+<li>The period for hiding the carousel from a viewer who pressed &quot;see less often&quot; on it grew from 72 hours to 720 hours (30 days) <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/26cc435747ccf318aa57aba1aa4d0e2960405f91/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:1618-1629</code></a><ul>
+<li>The path switch <code>EnableVideoCarouselSeeLessOften</code> is still false. The tests changed to use one hour before and after the parameter value instead of the fixed values of 71 and 73 hours.</li>
+</ul>
+</li>
+<li>The carousel itself (<code>EnableVideoCarousel</code>) is still off by default in this commit, so the two changes in B affect only requests where the carousel is on <span class="badge ok">verified</span> — same file.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>In Phoenix&#39;s &quot;top K users for a post&quot; lookup request, the age-limit field was renamed to be user-based, and the response now carries the age of the user embedding <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/26cc435747ccf318aa57aba1aa4d0e2960405f91/phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto" target="_blank" rel="noopener"><code>recsys.proto</code></a></li>
+<li>visibility-filtering (VF, the service that decides per-post visibility restrictions) gained a new safety level, <code>DesTweetDetail</code>. This level removes subscriber-only posts and circle posts from all viewers <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/26cc435747ccf318aa57aba1aa4d0e2960405f91" target="_blank" rel="noopener">commit diff</a></li>
+<li>Training-efficiency changes entered the Phoenix training code, such as an FP8 transpose and RMSNorm backward kernels and a custom VJP for SID embedding lookup <span class="badge ok">verified</span> — same diff</li>
+<li>Probes and metrics were added to safety-label-source, and a warning log for alternate endpoints was added to the grox service discovery client <span class="badge ok">verified</span> — same diff</li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> In <a href="x.html">services/x.md</a> <code>## Summary</code>, I raised the reference commit to 26cc435 and added content dedup to the VMRanker stage. I changed the content dedup bullet in the <a href="x.html#diversity">Diversity section</a> to &quot;on by default since the 2026-12-09 sync&quot; and added one line to that section&#39;s change log. In the carousel item of the feed surfaces section, I added a sub-bullet for the embedding threshold 0.75 and a bullet for the 720-hour see-less period. I reflected 26cc435 in the reference commit table and the change log summary table, and fixed the description of the VMRanker box in the pipeline diagram.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> A &quot;keep only one of the same content&quot; rule has been added to X For You&#39;s diversity mechanisms as a production default. The evidence is that the switches in two production mirror files became true together in the same sync. We expect fewer feeds where several accounts post the same viral video or where reposts and quotes repeat the same original, but the size of the effect is not public, so we mark it <span class="badge est">inferred</span>.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Check whether content dedup stays on in the next production sync — on 2026-12-08 and 09, the NSFW non-consumer filter was turned off again after only a day.</li>
+<li>The grox code that produces the <code>v8_search_video_1</code> embedding — I have not yet checked whether a video-only embedding Plan exists in the repo.</li>
+<li>The surface that calls the <code>DesTweetDetail</code> safety level — the commit does not say what the name abbreviates.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-10.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-10</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-11.html" data-title="일일 리포트 2026-12-11"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>

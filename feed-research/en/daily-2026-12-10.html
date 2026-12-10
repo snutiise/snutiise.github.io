@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-10 — feed-research</title>
+<meta name="description" content="In one line: X turned the soft NSFW filter for non-NSFW consumers back off in its next production config sync, one day after switching it on in production.">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-10.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-10.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-10.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-10.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-10 — feed-research">
+<meta property="og:description" content="In one line: X turned the soft NSFW filter for non-NSFW consumers back off in its next production config sync, one day after switching it on in production.">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-10.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-10.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-10">2026-12-10</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Thursday</li>
+<li><span class="meta-k">Reading time</span>7 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-10.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>2</b></li><li class="chip">Canon files updated: <b>2</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X turned the soft NSFW filter for non-NSFW consumers back off in its next production config sync, one day after switching it on in production.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">4</span></summary><ol><li><a href="#1-the-non-nsfw-consumer-filter-was-switched-off-again-after-one-day--x"><span class="num">1</span>The non-NSFW consumer filter was switched off again after one day — X</a></li><li><a href="#2-fine-ranking-and-content-blending-merged-into-a-single-scoring-pass--radar"><span class="num">2</span>Fine ranking and content blending merged into a single scoring pass — Radar</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>X added, both off by default, a switch that pushes the first ad on the first For You page later and a switch that hides the video carousel by stage.</li>
+<li>X&#39;s Phoenix training code gained an option, off by default, that adds the teacher model&#39;s ad-post embeddings to the tokens.</li>
+<li>An e-commerce video feed team that did not name its company published a deployment paper that merges fine ranking and heterogeneous content blending.</li>
+</ul>
+<h2 id="1-the-non-nsfw-consumer-filter-was-switched-off-again-after-one-day--x"><span class="num">1</span>The non-NSFW consumer filter was switched off again after one day — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/b69f594" target="_blank" rel="noopener">xai-org/x-algorithm@b69f594</a> — xAI, 2026-12-09, code. In these notes&#39; numbering, this is Gen4+Gen77.4+N is the number these notes assigned in sequence to commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> In the X For You feed, home-mixer (X&#39;s service that assembles the For You response) collects and filters candidates, then orders them using predictions from Phoenix (a Grok-based ranking Transformer). home-mixer&#39;s parameter file is a production mirror that transcribes the production defaults, so each commit shows which switches were turned on in production. In the 2026-12-08 commit (Gen4+76) read yesterday, a filter was turned on that removes soft NSFW (not explicit sexual content) posts from accounts a viewer does not follow when the viewer is not an NSFW consumer. This commit turned that filter off again with the 2026-12-09 production config sync, and added switches, off by default, that control ad position and carousel exposure frequency.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The soft NSFW filter for non-NSFW consumers was switched off again in the production mirror</span></p></div>
+<ul>
+<li>The filter&#39;s switch in the production mirror changed from true to false <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1114-1119</code></a>.<ul>
+<li>The switch is named <code>EnableNonNsfwConsumerSoftNsfwFilter</code>, and the sync time in the mirror header changed from 2026-12-07T16:00:33Z to 2026-12-09T00:49:33Z.</li>
+<li>The filter code and its pipeline position are unchanged. There is no change in the home-mixer filter file in the same commit.</li>
+</ul>
+</li>
+<li>The filter was on for about a day and a half according to the mirror <span class="badge ok">verified</span>. How long it actually ran in production cannot be determined from the mirror alone <span class="badge est">inferred</span>. The reason is that the mirror records only the defaults at sync time.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. A switch that pushes the first For You ad later was added, off by default</span></p></div>
+<ul>
+<li>A switch was added that, for a first-page request, pushes the first ad back by a set number of posts; its default is 0, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1307-1318</code></a>.<ul>
+<li>The switch is <code>AdsTopFirstAdAfterPosts</code> (u32, default 0). It does not apply to next-page requests triggered by scrolling down (<code>is_bottom_request</code>).</li>
+<li>The same value can also be given through the per-user-activity-stage list <code>AdsUserStateFirstAdAfterPosts</code> (default empty list; lines 1265-1270 of the same file).</li>
+<li>The slot-spread blender (X&#39;s default ads blender, which places ad slots evenly across the page) spreads slots starting from this position. If the remaining room is short, it reduces the slot count and spacing to fit a minimum spacing of 3 — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/ads/slot_spread_blender.rs" target="_blank" rel="noopener"><code>ads/slot_spread_blender.rs:132</code></a>.</li>
+</ul>
+</li>
+<li>The same commit also added a switch that keeps the first ad and trims the remaining ad slots by a ratio. Its default is 100%, so ad volume is unchanged <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/ads/user_load.rs" target="_blank" rel="noopener"><code>ads/user_load.rs:252-268</code></a>.<ul>
+<li>The switch is <code>AdsLaterKeepPct</code> (default 100) and does not go below 50% (<code>MIN_KEEP_PCT = 50</code>, line 12 of the same file).</li>
+<li>First-ad protection applies only to first-page requests (<code>protect_first: !query.is_bottom_request</code>, lines 138-140 of the same file).</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. A backoff that hides the video carousel longer as the view count grows was added, off by default</span></p></div>
+<ul>
+<li>Based on the number of carousels the viewer has seen, it picks a hide duration from a per-stage list of minutes, and hides the carousel if that duration has not elapsed since the last impression <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/query_hydrators/video_carousel_backoff_schedule_query_hydrator.rs" target="_blank" rel="noopener"><code>query_hydrators/video_carousel_backoff_schedule_query_hydrator.rs</code></a>.<ul>
+<li>The list is <code>VideoCarouselBackoffScheduleMinutes</code> (default empty list), and the hydrator does not run when it is empty. The carousel itself is also off by default.</li>
+<li>The state reads the carousel count and the last impression time from the four colon-separated fields of the Redis key <code>vcbs:1:&lt;user_id&gt;</code>. No code in this commit writes this key.</li>
+</ul>
+</li>
+<li>The switch for the start-time lower bound at which impressions are counted was removed from the existing ignore-count backoff <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/query_hydrators/video_carousel_backoff_query_hydrator.rs" target="_blank" rel="noopener"><code>video_carousel_backoff_query_hydrator.rs</code></a>. Its default was 0, so behavior is unchanged.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>An option was added to Phoenix training data that adds int8 embeddings the teacher model produced for ad posts to the history ad tokens and candidate tokens; its dimension default is 0, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/phoenix/xrex/data/recsys/teacher_ad_table.py" target="_blank" rel="noopener"><code>phoenix/xrex/data/recsys/teacher_ad_table.py</code></a>.<ul>
+<li>The default column is <code>vec_overarch</code>, the time delay is 35 minutes, and three training configs reload the table every 600 seconds.</li>
+</ul>
+</li>
+<li>An option was added, off by default, to page-level RL re-ranker (page_rl, a reinforcement learning model that orders posts one screen at a time) training that sets the value of slots with negative feedback to 0 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/phoenix/xrex/models/page_rl.py" target="_blank" rel="noopener"><code>phoenix/xrex/models/page_rl.py</code></a>.</li>
+<li>The serving request of the same decoder gained a weight field that adjusts the skip probability using the &quot;probability of not dwelling&quot;, and home-mixer sends this value empty <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/scorers/page_decode_rerank_scorer.rs" target="_blank" rel="noopener"><code>scorers/page_decode_rerank_scorer.rs</code></a>.</li>
+<li>A GB300 training config was added for home two-tower retrieval (a model that embeds users and posts separately and finds candidates by dot product) <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/phoenix/xrex/configs/xrecsys_two_tower.py" target="_blank" rel="noopener"><code>phoenix/xrex/configs/xrecsys_two_tower.py</code></a>.</li>
+<li>In Phoenix ranker shadow traffic, the ratio for one experiment cluster rose from 0 to 0.3 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/b69f594/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:108</code></a>.</li>
+<li>Thunder (X&#39;s in-network store that keeps the latest posts from followed accounts in memory) now raises Kafka send failures as batch errors <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/b69f594" target="_blank" rel="noopener">commit diff</a>.</li>
+<li>Many of the 188 changed files are cleanups of the rule layer and test corpus of visibility-filtering (VF, a service that determines per-post exposure restrictions). We did not read them this time <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/b69f594" target="_blank" rel="noopener">commit</a>.</li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> In the filter section of <a href="x.html">services/x.md</a>, the non-NSFW consumer filter bullet was changed to &quot;off by default as of the 2026-12-09 sync&quot;, and the re-toggle was recorded in that bullet&#39;s change log. A bullet on first-ad delay and trimming of remaining slots was added to the ads section, and a stage-based backoff sub-bullet was added to the carousel item in the feed surface section. b69f594 was reflected in the reference commit in <code>## Summary</code>, the reference commit table, and the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> ⚠ Claim changed: the non-NSFW consumer filter that yesterday was recorded as &quot;on by default&quot; is off again as of the 2026-12-09 sync. The evidence is the switch value in the production mirror. The filter code remains and could be turned on again, so we keep tracking the on/off history in the canon bullet.</p></div>
+<h2 id="2-fine-ranking-and-content-blending-merged-into-a-single-scoring-pass--radar"><span class="num">2</span>Fine ranking and content blending merged into a single scoring pass — Radar</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.12810" target="_blank" rel="noopener">OPERA Technical Report</a> — OPERA Team, 2026-12-08, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Services that mix several kinds of content into one feed usually run fine ranking separately for each content type, then re-score in blending (the stage that mixes candidates of different types into one list and places them). This structure scores the same candidate several times and limits re-ranking to a few dozen candidates. This paper reports a production redesign that merges the two stages into one scoring pass of a single model.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. It reports expanding re-ranking candidates about 8× with the latency saved by merging the stages</span></p></div>
+<ul>
+<li>In a feed that mixes product videos, short dramas, live streams, and ads on one page, it unified behavior tracking, labels, and multi-task scoring into one shared model <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.12810v1" target="_blank" rel="noopener">paper HTML</a>.<ul>
+<li>The shared model is named Overture, and it uses masking that hides features depending on the sample type.</li>
+<li>It states that, before merging fine ranking and blending, it verified with production replay that the judgments of the two stages agree.</li>
+</ul>
+</li>
+<li>In A/B tests on the video feed deployment in 2025–2026, it reports effective consumption PV +13.36% and item-page views +12.01% <span class="badge ok">verified</span> — same paper.</li>
+<li>The company is not disclosed; we infer it is a Chinese e-commerce platform <span class="badge est">inferred</span>. The evidence is the author names and the order and add-to-cart metrics.</li>
+</ul>
+<blockquote>
+<p>&quot;Deployed across our video feed in 2025–2026, a joint A/B test lifted effective consumption PV by 13.36% and item-page views (IPV) by 12.01%, alongside higher order and add-to-cart counts&quot;
+— <a href="https://arxiv.org/html/2612.12810v1" target="_blank" rel="noopener">OPERA Technical Report</a>, 2026-12-08</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> Added an OPERA entry to <code>## New this month</code> in <a href="radar.html">radar.md</a>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> This adds one more industry example of merging re-ranking and mixed ranking with the earlier stages. It has no direct relation to the tracked services, so it stays in the radar only.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#opera--scoring-fine-ranking-and-heterogeneous-content-blending-in-a-single-pass">OPERA — scoring fine ranking and heterogeneous content blending in one pass</a> — <a href="https://arxiv.org/abs/2612.12810" target="_blank" rel="noopener">arXiv 2612.12810</a></li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>The NSFW non-consumer filter switch in the X production mirror — check at the next sync whether it is turned on again.</li>
+<li>The code that uses the Redis state for the carousel stage backoff — this commit does not show where the carousel count is incremented.</li>
+<li>The source model of the ad-post teacher embeddings — this commit does not show which teacher model produced the table.</li>
+<li>The visibility-filtering rule layer changes in b69f594 — we did not read them this time because the file count is large.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-09.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-09</span></a><a class="pg-next" href="daily-2026-12-11.html" rel="next"><span class="pg-k">Next report →</span><span class="pg-v mono">2026-12-11</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-10.html" data-title="일일 리포트 2026-12-10"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>

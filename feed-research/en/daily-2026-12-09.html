@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-09 — feed-research</title>
+<meta name="description" content="In one line: X For You applied an operational setting that turns on a filter removing soft NSFW posts from non-followed accounts for viewers who are not…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-09.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-09.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-09.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-09.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-09 — feed-research">
+<meta property="og:description" content="In one line: X For You applied an operational setting that turns on a filter removing soft NSFW posts from non-followed accounts for viewers who are not…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-09.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-09.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-09">2026-12-09</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Wednesday</li>
+<li><span class="meta-k">Reading time</span>9 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-09.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>3</b></li><li class="chip">Canon files updated: <b>3</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X For You applied an operational setting that turns on a filter removing soft NSFW posts from non-followed accounts for viewers who are not NSFW consumers.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">4</span></summary><ol><li><a href="#1-nsfw-non-consumer-filter-and-same-author-ad-filter-turned-on--x"><span class="num">1</span>NSFW non-consumer filter and same-author ad filter turned on — X</a></li><li><a href="#2-adult-content-is-blocked-for-accounts-predicted-to-be-in-their-10s--reddit"><span class="num">2</span>Adult content is blocked for accounts predicted to be in their 10s — Reddit</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>X turned on a filter that removes ads from the same account as an organic post&#39;s author, and added a critic score adjustment stage to VMRanker, turned off.</li>
+<li>Reddit announced that it blocks adult content for accounts its age prediction model judges to be in their 10s, and offers a home feed that includes only posts from subscribed communities, starting in the US and EU.</li>
+<li>Meta authors published an I2I embedding paper that raised total watch time by 3.6% in an A/B test on a short-form video platform.</li>
+</ul>
+<h2 id="1-nsfw-non-consumer-filter-and-same-author-ad-filter-turned-on--x"><span class="num">1</span>NSFW non-consumer filter and same-author ad filter turned on — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/c0101e4d732a6dd950a7eddcb428405a01565365" target="_blank" rel="noopener">xai-org/x-algorithm@c0101e4</a> — xAI, 2026-12-08, code. In these notes&#39; numbering, this is Gen4+Gen76.4+N is the number these notes assigned in order to commits after the 2026-08-13 Gen4 release).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> In the X For You feed, home-mixer (X&#39;s service that assembles the For You response) collects and filters candidates, then sets the order with Phoenix&#39;s (a Grok-based ranking Transformer) action probability predictions and VMRanker (a separate service for final scores and diversity reordering). The parameter files of home-mixer and vm-ranker are production mirrors that copy over the production defaults every day, so each commit shows which switches were turned on in production. Two commits last week added two filters that are off by default: a soft NSFW (sexual content that is not explicit) filter for viewers who are not NSFW consumers, and a filter that removes ads from the same account as an organic post&#39;s author. This commit turned both filters on through the 2026-12-07 production settings sync, and added to VMRanker a stage that adjusts scores with critic values, turned off.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Soft NSFW posts from non-followed accounts are dropped from For You for viewers who are not NSFW consumers</span></p></div>
+<ul>
+<li>In the production mirror, the soft NSFW filter switch for NSFW non-consumers changed from false to true <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1114-1119</code></a>.<ul>
+<li>The switch is named <code>EnableNonNsfwConsumerSoftNsfwFilter</code>, and the sync time in the mirror header is 2026-12-07T16:00:33Z.</li>
+</ul>
+</li>
+<li>The filter runs unless the viewer&#39;s NSFW consumption level is &quot;some consumer&quot; or &quot;heavy consumer&quot;. Viewers with no level label are also covered <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs" target="_blank" rel="noopener"><code>filters/non_nsfw_consumer_soft_nsfw_filter.rs:9-21</code></a>.<ul>
+<li>The condition is a For You request that is not a topic request (a feed for a specific topic). The level is compared with <code>NsfwConsumptionLevel::SOME_CONSUMER | HEAVY_CONSUMER</code>.</li>
+<li>The filter removes candidates that are not in-network (<code>in_network == Some(false)</code>) and carry a soft NSFW label (lines 32-34 of the same file). Posts from followed accounts remain.</li>
+</ul>
+</li>
+<li>A per-post cache was added to the soft NSFW label lookup that this filter uses <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/candidate_hydrators/soft_nsfw_label_hydrator.rs" target="_blank" rel="noopener"><code>candidate_hydrators/soft_nsfw_label_hydrator.rs</code></a>.<ul>
+<li>The cache holds 2 million entries; labels for posts published less than 5 minutes ago are kept for 30 seconds, and labels for older posts for 5 minutes.</li>
+<li>We infer that this change is meant to reduce the label lookup volume that turning the filter on will increase <span class="badge est">inferred</span>. The evidence is that both changes arrived in the same commit.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Ads from the same account as an organic post&#39;s author are dropped from the response</span></p></div>
+<ul>
+<li>In the same sync, the same-author ad filter switch also changed from false to true <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1338-1343</code></a>.<ul>
+<li>The switch is named <code>EnableOrganicSameAuthorAdFilter</code>.</li>
+<li>The filter removes ads from the same account as the organic post author, the reposted original author, or the upstream author of a reply chain in the same response. The behavior is described in <a href="daily-2026-12-06.html">daily 2026-12-06</a>.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. VMRanker gained a stage, turned off, that adjusts scores with critic values just before DPP</span></p></div>
+<ul>
+<li><p>VMRanker applies the critic adjustment after the negativity penalty and content dedup, just before DPP (a diversity mechanism that picks a set by looking at scores and inter-candidate similarity together) <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/vm-ranker/scoring/mod.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/mod.rs:100-101, 120-121</code></a>.</p>
+</li>
+<li><p>The adjustment standardizes critic values within the top-scored candidates, then multiplies by the score&#39;s standard deviation and a weight and adds the result <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/vm-ranker/scoring/critic.rs" target="_blank" rel="noopener"><code>vm-ranker/scoring/critic.rs:15-67</code></a>.</p>
+<ul>
+<li>The candidate pool is the top <code>CriticPoolTopK</code> (200) by score, and critic values are read from the candidate&#39;s experiment payload (<code>CandidatePayload.critic_value</code>).</li>
+<li>Adjusted scores do not fall below 1e-6.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">let adjusted = s + weight * score_sd * (v - mean) / crit_sd;
+scores[i] = Some(adjusted.max(MIN_ADJUSTED_SCORE));
+</code></pre></figure>
+</li>
+<li><p>The weight in the production mirror is 0.0, so this stage currently changes nothing <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:447-458</code></a>.</p>
+</li>
+<li><p>In the same commit, home-mixer added a path, off by default, that caches the critic input bundle from the Phoenix ranker response in Redis and sends it again when serving the next page from cached posts <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/scorers/vm_ranker.rs" target="_blank" rel="noopener"><code>scorers/vm_ranker.rs</code></a>.</p>
+<ul>
+<li>The switches are <code>EnableCachedCritic</code> (false) and <code>CachedCriticTopK</code> (300) — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:375-386</code></a>.</li>
+<li>The cache key is the post cache key prefixed with <code>critic-inputs_</code>, and it is used only for the same prediction request id. The TTL is 180 seconds, the same as the post cache.</li>
+<li>The proto gained <code>VmRankSpec.cachedCriticBlob</code> and <code>VmRankResult.criticCacheBlob</code>.</li>
+</ul>
+</li>
+<li><p>We infer that the critic value is a value estimate computed on the Phoenix side <span class="badge est">inferred</span>. The evidence is that the critic input bundle comes out of the Phoenix ranker response and returns through a call via Phoenix. The computation code is not in this commit.</p>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The video carousel backoff (a mechanism that hides the carousel based on the number of passes without a tap, off by default) counts impressions from 10 minutes after the last tap <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/query_hydrators/video_carousel_backoff_query_hydrator.rs" target="_blank" rel="noopener"><code>query_hydrators/video_carousel_backoff_query_hydrator.rs:39</code></a>.</li>
+<li>A path was added that shows the carousel again, with a separate fatigue interval, to viewers who tapped a carousel and have not yet seen a carousel again; the default interval is 0 minutes, so it is off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/home-mixer/query_hydrators/video_carousel_tapper_query_hydrator.rs" target="_blank" rel="noopener"><code>query_hydrators/video_carousel_tapper_query_hydrator.rs:23-54</code></a>.<ul>
+<li>The switch is <code>VideoCarouselTapperFatigueMinutes</code>, and the number of times it fires is counted by the <code>VideoCarouselTapper.shown_early</code> metric.</li>
+</ul>
+</li>
+<li>The ad info proto gained a field for a gender, age and country feature bundle <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto" target="_blank" rel="noopener"><code>recsys.proto</code></a>.</li>
+<li>The default for the Phoenix trainer&#39;s microbatch iteration changed from loop to scan <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/c0101e4d732a6dd950a7eddcb428405a01565365/phoenix/xrex/train/trainer_recsys.py" target="_blank" rel="noopener"><code>phoenix/xrex/train/trainer_recsys.py</code></a>.</li>
+<li>Large refactors and property tests landed in visibility-filtering, safety-label-source, abuse-enforcement-service and the Phoenix checkpoint server. This time only the ranking side was read <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/c0101e4d732a6dd950a7eddcb428405a01565365" target="_blank" rel="noopener">commit diff</a>.</li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> Raised the reference commit in <code>## Summary</code> of <a href="x.html">services/x.md</a> to c0101e4. Fixed the NSFW non-consumer filter bullet in the filters section to on by default and as of the sync, and added a change log line. Fixed the same-author ad filter bullet in the <a href="x.html#ads">ads section</a> the same way. Added a critic adjustment bullet under the VMRanker bullet in the Phoenix section, and a tap-reference change bullet under the carousel backoff bullet in the feed surfaces section. Added a c0101e4 row to the sources table and one row to the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> Two content safety filters that came in off by default last week were turned on in production within two to three days. Viewers with no confirmed NSFW consumption history no longer receive soft NSFW posts in For You recommendations (OON). The critic adjustment does not change the order because its weight is 0.0, but VMRanker&#39;s diversity re-ranking input now has a slot for a value signal outside the engagement probability weighted sum.</p></div>
+<h2 id="2-adult-content-is-blocked-for-accounts-predicted-to-be-in-their-10s--reddit"><span class="num">2</span>Adult content is blocked for accounts predicted to be in their 10s — Reddit</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://redditinc.com/news/expanding-safeguards-for-teens-on-reddit" target="_blank" rel="noopener">Expanding Safeguards for Teens on Reddit</a> — Reddit newsroom, 2026-12-07, blog post.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Reddit&#39;s recommendation help page has stated that it tries not to recommend adult and sensitive-topic content to users who do not subscribe to those communities. Until now, minor protections applied only to accounts known to be in their 10s. This announcement introduced an age prediction model that extends the protected state to accounts predicted to be in their 10s, and said that the home feed composition changes in some regions.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Accounts the age prediction model judges to be in their 10s are protected by default</span></p></div>
+<ul>
+<li>Accounts determined or predicted to be 13–17 are protected by default and cannot access adult content, including content with NSFW labels <span class="badge ok">verified</span> — <a href="https://redditinc.com/news/expanding-safeguards-for-teens-on-reddit" target="_blank" rel="noopener">announcement on protections for accounts in their 10s</a>.<ul>
+<li>Chat, public profile and follower features are restricted, and Safe Search cannot be turned off.</li>
+</ul>
+</li>
+<li>The age prediction model looks first at how long the account has existed and at the email, then at posts, comments and subscription activity if needed <span class="badge ok">verified</span> — same post.<ul>
+<li>An adult who is misclassified as being in their 10s can verify their age through an app store or similar means.</li>
+</ul>
+</li>
+<li>It states that starting in the US and EU, push notifications get &quot;quiet hours&quot; and home feeds can include only posts from subreddits the user follows <span class="badge ok">verified</span> — same post.<ul>
+<li>This sentence is an additional sentence after the list of protected-state items, and it does not disclose whether it applies automatically or is an option users turn on.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;This has always been true for users we know are teens, and is now expanded to include users we predict are teens.&quot;
+— <a href="https://redditinc.com/news/expanding-safeguards-for-teens-on-reddit" target="_blank" rel="noopener">Expanding Safeguards for Teens on Reddit</a>, 2026-12-07</p>
+</blockquote>
+<blockquote>
+<p>&quot;Additionally, starting in the U.S. and EU, we will maintain “quiet hours” for push notifications and enable users’ home feeds to only include posts from subreddits that they follow.&quot;
+— <a href="https://redditinc.com/news/expanding-safeguards-for-teens-on-reddit" target="_blank" rel="noopener">Expanding Safeguards for Teens on Reddit</a>, 2026-12-07</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> Added a bullet on the protected state for accounts in their 10s and the age prediction model, a subscription-only home feed bullet and a quote to <code>### Home feed filters and diversity</code> in <a href="reddit.html">services/reddit.md</a>. Added item 15, &quot;Is the subscription-only home feed for accounts in their 10s applied by default?&quot;, to <code>## Open questions</code>, and added this post to the newsroom list in the sources.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> The scope of adult content blocking in Reddit recommendations has widened from confirmed age to the age predicted by the model. Users in their 10s in the US and EU get a home feed that shows only posts from subscribed communities, without recommendations. However, whether this applies by default cannot be settled from the wording of the announcement, so it is left as an open question.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#meta-scene--learning-i2i-embeddings-by-inferring-co-consumption">Meta SCENE — Learning I2I embeddings by inferring what is consumed together</a> — <a href="https://arxiv.org/abs/2612.10396" target="_blank" rel="noopener">arXiv 2612.10396</a>. The author affiliation is listed as Meta Inc, and the paper reports I2I retrieval traffic watch time +31.5% and overall +3.6% in an A/B test on a short-form video platform. It does not name the platform, so it went to the radar instead of the canon.</li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Phoenix-side code that computes the critic value — the judgment that critic is a Phoenix value estimate is <span class="badge est">inferred</span>.</li>
+<li>The visibility-filtering rule layer refactor in the same commit — many rule definition files were deleted and rewritten, but this time only the ranking side was read.</li>
+<li>Whether the Reddit subscription-only home feed for users in their 10s is applied by default — waiting for a help page update or a change log post.</li>
+<li>Netflix TechBlog <a href="https://netflixtechblog.com/to-catch-an-uplift-measuring-the-impact-of-ads-on-netflix-b5f3e838b56d" target="_blank" rel="noopener">To Catch an Uplift: Measuring the Impact of Ads on Netflix</a> (2026-12-07) — an ad effect measurement post whose relation to feed recommendation is unclear, so it was not read this time.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-06.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-06</span></a><a class="pg-next" href="daily-2026-12-10.html" rel="next"><span class="pg-k">Next report →</span><span class="pg-v mono">2026-12-10</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-09.html" data-title="일일 리포트 2026-12-09"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
