@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-12 — feed-research</title>
+<meta name="description" content="In one line: X added a switch that re-scores cached candidates with Phoenix when a user refreshes For You directly. It is off by default, so current…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-12.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-12.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-12.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-12.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-12 — feed-research">
+<meta property="og:description" content="In one line: X added a switch that re-scores cached candidates with Phoenix when a user refreshes For You directly. It is off by default, so current…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-12.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-12.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-12">2026-12-12</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Saturday</li>
+<li><span class="meta-k">Reading time</span>6 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-12.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>2</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X added a switch that re-scores cached candidates with Phoenix when a user refreshes For You directly. It is off by default, so current behavior is unchanged.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">4</span></summary><ol><li><a href="#1-cached-candidates-can-now-be-re-scored-on-refresh--x"><span class="num">1</span>Cached candidates can now be re-scored on refresh — X</a></li><li><a href="#2-frozen-multimodal-embeddings-do-not-replace-behavioral-signals--meta-radar"><span class="num">2</span>Frozen multimodal embeddings do not replace behavioral signals — Meta (radar)</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>A Meta team published a paper measuring how much fixed multimodal embeddings miss behavioral signals in short-form video, and it was added to the radar.</li>
+</ul>
+<h2 id="1-cached-candidates-can-now-be-re-scored-on-refresh--x"><span class="num">1</span>Cached candidates can now be re-scored on refresh — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/0045f531483f4797cfba9f326aa1faec5931761d" target="_blank" rel="noopener">xai-org/x-algorithm@0045f53</a> — xAI, 2026-12-11, code. In this repository&#39;s numbering it is Gen4+79 (Gen4+N is the number these notes assigned in sequence to commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> For the X For You feed, home-mixer (X&#39;s service that assembles the For You response) gathers candidates, and Phoenix (a Grok-based ranking Transformer) predicts engagement probabilities for each candidate to score it. home-mixer keeps candidates it has scored once in a Redis cache, and when 500 or more remain in the cache, the next request skips retrieval and Phoenix scoring and uses the cached scores as they are. This path is cheap and fast for &quot;load more&quot; while scrolling, but it also answers with the previous request&#39;s scores when the user pulls to refresh the feed. This commit adds a switch, left off, that keeps the cached candidates but recomputes only the scores on a directly refreshed request.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. A directly refreshed request can now re-score cached candidates with Phoenix</span></p></div>
+<ul>
+<li><p>On a pull-to-refresh or manual refresh request, when the new switch is on, the previous weighted scores of cached candidates are cleared and the candidates are re-scored <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/home-mixer/query_hydrators/cached_posts_query_hydrator.rs" target="_blank" rel="noopener"><code>home-mixer/query_hydrators/cached_posts_query_hydrator.rs:26-51</code></a></p>
+<ul>
+<li>The switch is named <code>RescoreCachedPostsOnExplicitRefresh</code>, and the refresh check is <code>RequestContext::PullToRefresh | ManualRefresh</code>.</li>
+<li>Lines 101-104 clear each cached candidate with <code>weighted_score = None</code>. When re-scoring, the cached critic result (<code>EnableCachedCritic</code>) is not read either.</li>
+</ul>
+</li>
+<li><p>As of the 2026-12-10 16:00 UTC sync, the switch is off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:859-864</code></a></p>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">param!(
+    RescoreCachedPostsOnExplicitRefresh,
+    bool,
+    &quot;rust_home_mixer_rescore_cached_posts_on_explicit_refresh&quot;,
+    false
+);
+</code></pre></figure>
+</li>
+<li><p>The condition that asks whether to reuse cached scores is now unified into one: &quot;there are cached candidates and the request is not a re-scoring request&quot; <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/home-mixer/models/query.rs" target="_blank" rel="noopener"><code>home-mixer/models/query.rs:323-325</code></a></p>
+<ul>
+<li>The new function <code>reuses_cached_scores()</code> is <code>has_cached_posts &amp;&amp; !rescore_cached_posts</code>.</li>
+<li>The Phoenix scorer, the head reading and critic reuse in VMRanker (the slate re-ranking service), the post engagers hydrator, teacher re-scoring (the stage that stores the probabilities of posts actually served as training labels), and the experiment and request cache side effects were switched to this function.</li>
+</ul>
+</li>
+<li><p>The retrieval sources are still turned off by <code>has_cached_posts</code>, so even with re-scoring on, the candidate set stays what it was in the cache <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/0045f531483f4797cfba9f326aa1faec5931761d" target="_blank" rel="noopener">commit diff</a></p>
+<ul>
+<li>This commit does not touch the retrieval source files.</li>
+<li>The existing <code>SkipCachedPostsOnExplicitRefresh</code> (a switch that skips the cache entirely on refresh) is also still off by default. When that switch is on, retrieval runs again from the start.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The image and video data types in grox (the Grok-based nearline annotation pipeline) now carry the original owner user id and post id of the media <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/grox/core/data_loaders/data_types.py" target="_blank" rel="noopener"><code>grox/core/data_loaders/data_types.py</code></a></li>
+<li>The Phoenix training loader counts the rows truncated at the candidate count cap and the candidate counts, and records them as training metrics <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/phoenix/xrex/data/recsys/recsys_batch.py" target="_blank" rel="noopener"><code>phoenix/xrex/data/recsys/recsys_batch.py</code></a></li>
+<li>safety-label-source gained a checker that samples and compares whether the safety labels in three layers, local cache, twemcache, and Manhattan, match. It runs only if the caller turns it on <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/safety-label-source/consistency.rs" target="_blank" rel="noopener"><code>safety-label-source/consistency.rs</code></a></li>
+<li>The staging path where visibility-filtering (VF, the service that decides per-post visibility restrictions) compares results with the legacy Tweetypie verdict was widened from a single fixed safety level to multiple levels <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/visibility-filtering/staging/reference/tweetypie.rs" target="_blank" rel="noopener"><code>visibility-filtering/staging/reference/tweetypie.rs</code></a></li>
+<li>The sync time of the two parameter mirrors changed to 2026-12-10T16:00:53Z, and no default value of an existing parameter changed <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/0045f531483f4797cfba9f326aa1faec5931761d/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs</code></a></li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> In <a href="x.html">services/x.md</a>, the reference commit of <code>## Summary</code> was raised to 0045f53. A bullet saying the refresh re-scoring path was introduced off by default was added to item 6 of <a href="x.html#how-to-read-the-source--caveat-list">How to read the source</a>. A 0045f53 row was added to the reference commit table, and a Gen4+79 row to the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> This is a signal that X sees the cost of reusing cached scores showing up on refresh <span class="badge est">inferred</span>. The basis is that, although a switch for refresh already exists, X built a separate middle option that keeps the candidates and recomputes only the scores. When it is on, the feed right after a refresh re-sorts the same candidates using the latest user history <span class="badge est">inferred</span>.</p></div>
+<h2 id="2-frozen-multimodal-embeddings-do-not-replace-behavioral-signals--meta-radar"><span class="num">2</span>Frozen multimodal embeddings do not replace behavioral signals — Meta (radar)</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.14174" target="_blank" rel="noopener">Objective vs. Subjective Content Understanding: Quantifying the Gap Between World Knowledge in Foundation Models And User Behavior For Short-Video Engagement</a> — 15 Meta authors, 2026-12-09, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Many recommender systems today assume that foundation models can understand content. New-item cold start relies on multimodal embedding similarity, and generative retrieval builds a semantic ID (an ID that represents an item as a hierarchical code sequence) from frozen encoder embeddings. If this assumption is wrong, content similarity and what users like together diverge. This paper measures that gap directly on large-scale short-form video data.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The end-to-end fine-tuned model is consistently better than frozen embeddings, and behavioral data overtakes content understanding within an hour</span></p></div>
+<ul>
+<li>In predicting an item&#39;s lifetime engagement rate, the model fine-tuned end to end on engagement data consistently beats the head on frozen embeddings <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.14174v2" target="_blank" rel="noopener">HTML version</a><ul>
+<li>The paper states that the gap narrows as the encoder grows from 2B to 8B but does not disappear.</li>
+</ul>
+</li>
+<li>When predicting the 24-hour engagement trajectory after posting, the point at which observed behavior makes content understanding irrelevant is at most 1 hour on this platform <span class="badge ok">verified</span> — same HTML version</li>
+<li>The platform name is not disclosed. All 15 authors list Meta as their affiliation <span class="badge ok">verified</span> — same HTML version</li>
+</ul>
+<blockquote>
+<p>&quot;End-to-end adaptation wins consistently over the strongest frozen embedding alternative; notably, the gap is largest for the smallest backbone and narrows as the encoder scales from 2B to 8B, suggesting scale partially - but far from fully - substitutes for behavioral supervision.&quot;
+— <a href="https://arxiv.org/abs/2612.14174" target="_blank" rel="noopener">arXiv 2612.14174</a>, 2026-12-09</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> We did not fold it into a service canon because the platform is not identified. We added an entry to <code>## New this month</code> in <a href="radar.html">radar.md</a>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> Meta has produced one more piece of evidence that building semantic IDs from a frozen encoder needs a stage that layers behavioral signals on top. The basis is that <a href="radar.html#meta-scene--learning-i2i-embeddings-by-inferring-co-consumption">Meta SCENE</a>, from the same month, also chose to put collaborative signals into the embedding. Whether this platform is Reels cannot be determined from the paper alone <span class="badge est">inferred</span>.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#meta--measuring-the-gap-between-frozen-multimodal-embeddings-and-behavioral-signals">Meta — measuring the gap between frozen multimodal embeddings and behavioral signals</a> — <a href="https://arxiv.org/abs/2612.14174" target="_blank" rel="noopener">arXiv 2612.14174</a></li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Check whether the refresh re-scoring switch is turned on in the next production sync — if it is, the way the feed is ordered right after a refresh changes.</li>
+<li>Check whether content dedup stays on in the next production sync — on 2026-12-08 and 09, the NSFW non-consumer filter was turned off again after only a day.</li>
+<li>A plan that uses grox media ownership information — this commit only adds the data types, and we have not yet checked which flow reads the original owner information.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-11.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-11</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-12.html" data-title="일일 리포트 2026-12-12"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
