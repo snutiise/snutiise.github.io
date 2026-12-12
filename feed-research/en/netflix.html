@@ -46,12 +46,11 @@
 <h1 id="netflix">Netflix</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">Updated</span><time datetime="2026-11-19">2026-11-19</time></li>
+<li><span class="meta-k">Updated</span><time datetime="2026-12-13">2026-12-13</time></li>
 <li><span class="meta-k">Translated from</span><a href="../netflix.html" hreflang="ko">Korean</a></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc toc-long"><summary>Contents<span class="toc-n">13</span></summary><ol><li><a href="#summary">Summary</a></li><li><a href="#generation-breakdown--read-this-first-to-avoid-confusing-the-sources">Generation breakdown</a></li><li><a href="#feed-surfaces">Feed surfaces</a></li><li><a href="#candidate-generation-retrieval">Candidate generation (retrieval)</a></li><li><a href="#ranking">Ranking</a><ol><li><a href="#foundation-model-2025-production">Foundation Model (2025, production)</a></li><li><a href="#genrec-2026-large-scale-ab">GenRec (2026, large-scale A/B)</a></li><li><a href="#genrec-serving-layer--disclosed-in-a-separate-blog-post-2026-07">GenRec serving layer</a></li><li><a href="#genrec-arxiv-paper--figures-the-blog-post-did-not-disclose-2026-08-10">GenRec arXiv paper</a></li><li><a href="#objective-function--retention-family-not-a-weighted-sum">Objective function</a></li><li><a href="#classic-generation-rankers-for-reference-2015">Classic-generation rankers (for reference, 2015)</a></li></ol></li><li><a href="#re-ranking-diversity-and-filters">Re-ranking, diversity, and filters</a></li><li><a href="#artwork-and-video-preview-personalization--maps-multimodal-asset-personalization-at-scale-2026-08-production">Artwork and video preview personalization</a><ol><li><a href="#clip-based-unified-two-tower--one-model-for-5-canvas-types">CLIP-based unified two-tower</a></li><li><a href="#mediafm--in-house-tri-modal-foundation-model-for-video-previews">MediaFM</a></li><li><a href="#popularity-based-winner--offline-proxy-task">Popularity-Based Winner</a></li><li><a href="#netflix-embedding-store--infrastructure-layer">Netflix Embedding Store</a></li><li><a href="#implication--artwork-and-previews-became-a-separate-axis-of-the-personalization-stack">Implication</a></li></ol></li><li><a href="#cold-start">Cold start</a></li><li><a href="#feedback-signals">Feedback signals</a></li><li><a href="#training-cadence-and-evaluation">Training cadence and evaluation</a><ol><li><a href="#counterfactual-observability-framework-2026-09-recsys-2026">Counterfactual observability framework (2026-09, RecSys 2026)</a></li><li><a href="#measuring-the-value-of-recommendations--choice-model--small-scale-nudge-ab-validation-ijio-paper-ec-26">Measuring the value of recommendations</a></li></ol></li><li><a href="#ads">Ads</a></li><li><a href="#open-questions">Open questions</a></li><li><a href="#sources">Sources</a></li></ol></details></nav>
 <div class="prose">
-<p class="warn">⚠ The Korean original has changed since this translation (translated 2026-11-19). <a href="../netflix.html" hreflang="ko">Read the Korean original</a> for the latest version.</p>
 <h2 id="summary">Summary</h2>
 <p>Netflix recommendation is a system that optimizes <strong>page (row × column) composition</strong> over a curated catalog (thousands to tens of thousands of titles), not &quot;per-source candidate allocation.&quot; Since 2015 it has generated pages with ML and no templates <span class="badge ok">verified</span>, and in 2025 it centralized member representations in a Foundation Model (FM) <span class="badge ok">verified</span>. In 2026 a generational shift is under way toward the LLM ranker GenRec and GenPage, which generates the whole page with a single Transformer <span class="badge ok">verified</span>.</p>
 <figure class="diagram" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 900 578" font-family="-apple-system, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif" role="img" aria-label="Netflix recommendation pipeline diagram">
@@ -187,6 +186,10 @@
 <li>Row candidates reach tens of thousands per member (&quot;tens of thousands of rows&quot;), and the row selection algorithm picks and orders them by relevance and diversity <span class="badge ok">verified</span> TMIS 2015.</li>
 <li>Since 2015, templates have been removed, allowing &quot;a home with no BYW rows at all, or a home that is half BYW&quot; <span class="badge ok">verified</span> TMIS 2015.</li>
 <li>In the FM era, member embeddings and title embeddings are produced in daily batches into an embedding store. These embeddings are features for downstream models rather than for search, and they are also used as a candidate source <span class="badge ok">verified</span> <a href="https://netflixtechblog.medium.com/integrating-netflixs-foundation-model-into-personalization-applications-cf176b5860eb" target="_blank" rel="noopener">FM unification blog 2025</a>. The blog does not disclose whether it uses ANN for candidate generation <span class="badge obs">observed</span> 2026-10-19 (1 blog post body).</li>
+<li>The CPU recommendation workload benchmarked by the 2026-12 serving blog scores about 55,000 candidate items per request on average <span class="badge ok">verified</span> — <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a> (blog, 2026-12-11).<ul>
+<li>Because the model scores tens of thousands of items per request without upstream narrowing, this points in the same direction as the 2015 statement about scoring at catalog scale <span class="badge est">inferred</span>. The post does not disclose which surface this workload belongs to, or whether the candidates are titles or another unit.</li>
+</ul>
+</li>
 </ul>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="ranking">Ranking</h2>
@@ -273,7 +276,7 @@
 </li>
 </ul>
 <h3 id="genrec-serving-layer--disclosed-in-a-separate-blog-post-2026-07">GenRec serving layer — disclosed in a separate blog post (2026-07)</h3>
-<p>A separate serving blog post half-reveals which infrastructure GenRec runs on <span class="badge ok">verified</span> <a href="https://netflixtechblog.com/in-house-llm-serving-at-netflix-a5a8e799ea2c" target="_blank" rel="noopener">In-House LLM Serving at Netflix</a>, 2026-07-17. By summer 2025, Netflix had switched its inference engine from TensorRT-LLM to vLLM, and it scores every model from XGBoost to LLMs with the same gRPC call <span class="badge ok">verified</span> serving blog. We secured the original text as an archive.org snapshot.</p>
+<p>A separate serving blog post half-reveals which infrastructure GenRec runs on <span class="badge ok">verified</span> <a href="https://netflixtechblog.com/in-house-llm-serving-at-netflix-a5a8e799ea2c" target="_blank" rel="noopener">In-House LLM Serving at Netflix</a>, 2026-07-17. By summer 2025, Netflix had switched its inference engine from TensorRT-LLM to vLLM, and it scores every model from XGBoost to LLMs with the same gRPC call <span class="badge ok">verified</span> serving blog. As of the 2026-12 follow-up post, this shared path is moving to a unified inference service that uses a standard inference protocol, and the whole platform handles about 1 million requests per second <span class="badge ok">verified</span> (bullet below). We secured the original text as an archive.org snapshot.</p>
 <ul>
 <li>The evidence is the timing of the engine switch and the breadth of the workload <span class="badge ok">verified</span> serving blog.<ul>
 <li>It started with TensorRT-LLM and switched to vLLM at the point marked <em>&quot;By summer 2025&quot;</em>.</li>
@@ -286,6 +289,12 @@
 <li>The structure is a Java control plane on top of Triton.</li>
 <li>The design principle is also stated explicitly: <em>&quot;A key design goal of our system was that LLM models should NOT be special snowflakes. Every model — XGBoost ensemble or large-scale LLMs — is scored via the same gRPC call&quot;</em>.</li>
 <li>The OpenAI-compatible API was attached only as an <strong>additional frontend</strong>.</li>
+</ul>
+</li>
+<li>As of 2026-12, MSS was an intermediate stage, and all inference is being consolidated into a single unified inference service <span class="badge ok">verified</span> — <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a> (blog, 2026-12-11).<ul>
+<li>Running models via JNI inside the same JVM is being deprecated. The inference API is Open Inference Protocol (KServe V2) instead of a proprietary API, and the container for LLMs exposes an OpenAI-compatible API.</li>
+<li>The unified control plane deploys the workflow cluster and the inference cluster as one bundle and rolls them back together. Details and benchmarks are in <a href="daily-2026-12-13.html">daily 2026-12-13</a>.</li>
+<li>As of 2026, the platform serves hundreds of model types and versions and handles about 1 million requests per second.</li>
 </ul>
 </li>
 <li>Cold start is solved with infrastructure <span class="badge ok">verified</span> serving blog.<ul>
@@ -308,7 +317,7 @@
 <li>In GenRec generation changes where the schema changes, the structure pays in GPU cost for the period when the old and new models serve at the same time.</li>
 </ul>
 </li>
-<li>Absolute values for GPU generation, QPS, batch size, and latency are also missing from this post <span class="badge obs">observed</span> original text rechecked 2026-08-10.<ul>
+<li>Absolute values for GPU generation, QPS, batch size, and latency of GenRec serving are also missing from this post <span class="badge obs">observed</span> original text rechecked 2026-08-10. The latency figures in the 2026-12 follow-up post also belong to a single CPU recommendation workload, and the post says not to extend them to LLM serving <span class="badge ok">verified</span>.<ul>
 <li>No Model FLOPs metric or throughput figures appear either.</li>
 <li>To calculate an upper bound on GenRec&#39;s batch serving cost, this item must stay an open question.</li>
 </ul>
@@ -409,7 +418,10 @@
 <li>PVR: sorts the whole catalog and blends popularity with personalization <span class="badge ok">verified</span> TMIS 2015.</li>
 <li>Top-N: optimizes only the head <span class="badge ok">verified</span> TMIS 2015.</li>
 <li>Trending: adds personalization to trends on a scale of minutes to days <span class="badge ok">verified</span> TMIS 2015.</li>
-<li>Continue Watching: distinguishes resuming from abandoning. It uses elapsed time, stopping point, partial viewing, and device <span class="badge ok">verified</span> TMIS 2015.</li>
+<li>Continue Watching: distinguishes resuming from abandoning. It uses elapsed time, stopping point, partial viewing, and device <span class="badge ok">verified</span> TMIS 2015.<ul>
+<li>The 2026-12 serving blog illustrates this row as a flow in which a neural network scores each candidate title, then filters and sorts them <span class="badge ok">verified</span> — <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a> (blog, 2026-12-11).</li>
+</ul>
+</li>
 <li>sims: similarity is non-personalized, and row selection is personalized <span class="badge ok">verified</span> TMIS 2015.</li>
 </ul>
 <p>UniCoRn (2024) in the unified generation unified search, pre-query, and More Like This into a single contextual ranker. With personalization, <strong>offline metrics</strong> rose 7% in search and 10% in recommendation <span class="badge ok">verified</span> <a href="https://arxiv.org/abs/2408.10394" target="_blank" rel="noopener">RecSys 2024</a>.</p>
@@ -739,6 +751,7 @@
 </ul>
 </li>
 <li><a href="https://arxiv.org/abs/2608.18322" target="_blank" rel="noopener">Multimedia Asset Personalization via Multimodal Embeddings at Netflix (arXiv 2608.18322)</a> — 2026-08-18, paper. It covers the production deployment of the artwork CLIP two-tower and the MediaFM tri-modal model (SeqCLIP, wav2vec 2.0, text-embedding-3-large), the +0.127%/+0.193% A/B lift, and gating checkpoints with a popularity-based winner proxy</li>
+<li><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving: From Classical ML to LLMs</a> — 2026-12-11, blog post. It covers how Netflix moved from JNI inference through MSS to a unified inference service based on KServe V2, and a topology benchmark of a single CPU recommendation workload</li>
 <li><a href="https://netflixtechblog.com/engineering-ai-discover-e244944cdc38" target="_blank" rel="noopener">Engineering AI Discover</a> — 2026-11-17, blog post. It covers the plan-and-execute agent harness of the TV app AI Discover tab, asynchronous page generation, and the Memory Hub and MemberLLM taste summaries</li>
 <li><a href="https://arxiv.org/abs/2609.22747" target="_blank" rel="noopener">Beyond Raw Engagement: A Counterfactual Observability Framework for Recommender Systems at Netflix (arXiv 2609.22747)</a> — 2026-09-19, paper (RecSys 2026 accepted). It is a counterfactual-measurement-based observability framework. It covers three axes (bias reduction/relativity/incrementality), support for single-stage and cascading setups, Row Curators A/B alignment R²=0.8212, and a case of automatic label misattribution detection</li>
 </ul>

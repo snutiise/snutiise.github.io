@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-13 — feed-research</title>
+<meta name="description" content="In one line: Netflix said it is consolidating the scoring stage of its recommendation models into a unified inference service built on a standard protocol.…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-13.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-13.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-13.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-13.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-13 — feed-research">
+<meta property="og:description" content="In one line: Netflix said it is consolidating the scoring stage of its recommendation models into a unified inference service built on a standard protocol.…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-13.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-13.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-13">2026-12-13</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Sunday</li>
+<li><span class="meta-k">Reading time</span>7 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-13.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>Netflix said it is consolidating the scoring stage of its recommendation models into a unified inference service built on a standard protocol. Running models inside the same JVM is being deprecated.</div>
+</div>
+<div class="prose">
+<h2 id="1-unifying-recommendation-model-scoring-in-one-inference-service--netflix"><span class="num">1</span>Unifying recommendation model scoring in one inference service — Netflix</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving: From Classical ML to LLMs</a> — Netflix TechBlog (Rajat Shah, Fan Yang, Daneo Zhang), 2026-12-11, blog. The second post in Netflix&#39;s ML model serving series.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Netflix&#39;s recommendation models are deployed not as weights alone but as one workflow that bundles data lookup, feature computation, inference (the stage that runs a trained model on real input to get scores), and post-processing. Inference long ran inside the Java serving app like a function call, but as models got heavier, resource contention and memory problems appeared. The 2026-07 serving blog covered the next stage, MSS (Model Scoring Service, Netflix&#39;s shared inference cluster that runs inference separately). This post says MSS was also an intermediate stage, and discloses a unified inference service that scores every model through one standard protocol, along with a benchmark of one recommendation workload.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Netflix is moving inference for all models onto a single unified inference service path</span></p></div>
+<ul>
+<li>A recommendation model is a versioned workflow that takes request context and produces a ranked list or scores, a bandit selection, or LLM output <span class="badge ok">verified</span> — <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Netflix blog</a><ul>
+<li>Callers pass only standard context such as member, country, and device, plus domain context.</li>
+<li>The same workflow runs in both offline training and online serving.</li>
+<li>The example is the Continue Watching row: it looks up member and candidate title information, builds tensors, scores each candidate with a neural network, then filters, sorts, and logs.</li>
+</ul>
+</li>
+<li>The input/output contract of the inference stage is one of three, depending on model type <span class="badge ok">verified</span> — same blog<ul>
+<li>Classic models (logistic regression, gradient-boosted tree) take a feature vector and output a score.</li>
+<li>Deep learning models take tensors batched per candidate and output tensors.</li>
+<li>LLMs take requests in the OpenAI API format. Because the contract stays the same, a linear model can be swapped for a neural network or LLM with almost no change to the workflow structure.</li>
+</ul>
+</li>
+<li>Inference first ran in the same JVM as the serving app, and as models grew it hit four limits <span class="badge ok">verified</span> — same blog<ul>
+<li>Deep learning runtimes (LibTorch, TensorFlow) were called through JNI bindings, and every framework upgrade required upgrading the bindings and all models together.</li>
+<li>Request threads and inference thread pools competed for the same cores, so per-model tuning was impossible.</li>
+<li>Weights sat in native memory outside the heap, so the OS sometimes killed the process even when the heap looked healthy.</li>
+<li>Scaling inference meant scaling the entire serving app.</li>
+</ul>
+</li>
+<li>MSS split inference out into a remote cluster, but it brought the costs of a second control plane and a proprietary API <span class="badge ok">verified</span> — same blog<ul>
+<li>Deployment brought up the inference cluster first and then passed a fixed address to the workflow, so rollback was hard.</li>
+<li>Because the proprietary API differed from the KServe V2 format, tensors were reserialized on every request.</li>
+<li>The JNI path and the remote path diverged per model, so both had to be maintained.</li>
+</ul>
+</li>
+<li>The new unified inference service changes three things <span class="badge ok">verified</span> — same blog<ul>
+<li>The unified control plane deploys the workflow cluster and the inference cluster as one bundle, applies service mesh routing, and rolls both back together if either fails.</li>
+<li>The inference API is Open Inference Protocol (KServe V2, the standard tensor inference API used by open-source inference servers), and the container for LLMs exposes an OpenAI-compatible API.</li>
+<li>JNI inference inside the JVM is being deprecated, and all inference goes to this service regardless of model type, size, or hardware.</li>
+</ul>
+</li>
+<li>The engines were left swappable <span class="badge ok">verified</span> — same blog<ul>
+<li>Deep learning models (TensorFlow, TorchScript, AOT-compiled PyTorch) run in batches, with requests grouped, on Triton (NVIDIA&#39;s inference server) in CPU or GPU images.</li>
+<li>LLMs run on vLLM (an LLM inference engine) in GPU images.</li>
+</ul>
+</li>
+<li>One training run exports two artifacts, a workflow artifact and an inference artifact, under the same model ID and version <span class="badge ok">verified</span> — same blog<ul>
+<li>Pre-publish verification runs both together and blocks publishing if the tensor contract does not match.</li>
+<li>A new version is compared with production on shadow traffic (requests duplicated and sent without being used in the real response) and then promoted.</li>
+</ul>
+</li>
+<li>As of 2026, the platform serves hundreds of model types and versions and handles about 1 million requests per second <span class="badge ok">verified</span> — same blog</li>
+</ul>
+<blockquote>
+<p>&quot;As of 2026, it supports hundreds of model types and versions and handles about 1 million requests per second.&quot;
+— <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a>, 2026-12-11</p>
+</blockquote>
+<blockquote>
+<p>&quot;We are deprecating JVM inference via JNI as an option and moving all inference needs to the inference service, regardless of model type, size, framework, or hardware.&quot;
+— <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a>, 2026-12-11</p>
+</blockquote>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. For one recommendation workload, moving inference out of the process made the biggest difference</span></p></div>
+<ul>
+<li>The benchmark covers one CPU-based recommendation workload that scores about 55,000 candidate items per request, about 16 MB per request on average <span class="badge ok">verified</span> — same blog<ul>
+<li>Three placements were compared: JNI inference in the same JVM, co-located with the inference container side by side on the same host, and remote calling a separate inference cluster.</li>
+<li>The post says these results are not a ranking of topologies in general and do not extend to LLM serving.</li>
+</ul>
+</li>
+<li>The existing JNI inference was sent 120 requests per second and handled only 89 <span class="badge ok">verified</span> — same blog<ul>
+<li>p99 latency was about 7.9 seconds, and the error rate was about 1.7%.</li>
+<li>Co-located also used the same 256 CPUs, so the post says the difference appears to come from native runtimes that do batch processing versus JNI. It adds that this was not confirmed by profiling.</li>
+</ul>
+</li>
+<li>In remote inference, the network round trip was not the cause of latency <span class="badge ok">verified</span> — same blog<ul>
+<li>Of the 681 ms p50, the network hop was about 2 ms.</li>
+<li>At equal CPU counts, most of the 161 ms p50 gap between remote and co-located came from queuing and thread contention inside the inference cluster.</li>
+</ul>
+</li>
+<li>In a second run that tuned the engine and gave about 16% more CPU, remote latency dropped but was still slower than co-located <span class="badge ok">verified</span> — same blog<ul>
+<li>The candidate batch size sent to the engine was reduced from 8,000 to 6,000, and model instances per inference pod were raised from 24 to 32. Remote used 296 CPUs.</li>
+<li>Remote p50 fell from 681 ms to 609 ms, and p99 fell from 3,464 ms to 2,345 ms.</li>
+<li>Even so, it was about 16% slower at p50 and about 18% slower at p99 than co-located.</li>
+</ul>
+</li>
+<li>Netflix makes remote inference the default and uses co-located only for latency-sensitive or very light models <span class="badge ok">verified</span> — same blog<ul>
+<li>Co-located removes the network hop but ties CPU budget, scaling unit, and failure scope back into one.</li>
+<li>Switching topology only needs a deployment configuration change, with no model change.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;How to read these results: These results cover one workload and its tested configurations. They do not rank topologies in general or extend to LLM serving.&quot;
+— <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a>, 2026-12-11</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="netflix.html">services/netflix.md</a> In the introduction to the GenRec serving layer subsection of <code>## Ranking</code>, we added the sentence that the path is moving to a unified inference service and the figure of about 1 million requests per second, and added a bullet saying MSS was an intermediate stage. To the &quot;GPU generation, QPS… missing&quot; bullet in the same subsection, we attached a caveat that the new latency figures belong to a single CPU workload. We added a bullet on the workload that scores about 55,000 candidates per request to <code>## Candidate generation (retrieval)</code>, and a 2026-12 neural-network scoring example to the Continue Watching item of the classic-generation rankers. We added this post to <code>## Sources</code> and moved last updated to 2026-12-13.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> The scoring stage of Netflix recommendation is converging on one standard protocol regardless of model type, which extends the 2026-07 post&#39;s design of &quot;not treating LLMs as special&quot; to the whole infrastructure. The existence of a workload that scores about 55,000 candidates per request at once fits the existing understanding that the retrieval stage is thin. However, the post does not disclose which surface that workload belongs to, so we leave this connection as an inference.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>The first post in the Netflix ML model serving series (API abstraction and traffic routing) — this post mentions it, but it is not in the canon. It may show how recommendation requests are routed to model versions.</li>
+<li>Which surface the 55,000-candidate workload belongs to — once the surface is disclosed, the <span class="badge est">inferred</span> in the candidate generation section can be confirmed or withdrawn.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-12.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-12</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-13.html" data-title="일일 리포트 2026-12-13"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
