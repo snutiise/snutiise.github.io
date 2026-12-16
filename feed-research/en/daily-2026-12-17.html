@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-17 — feed-research</title>
+<meta name="description" content="In one line: X added, off by default, a filter that removes from For You the posts already seen on another account on the same device, and per-device…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-17.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-17.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-17.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-17.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-17 — feed-research">
+<meta property="og:description" content="In one line: X added, off by default, a filter that removes from For You the posts already seen on another account on the same device, and per-device…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-17.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-17.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-17">2026-12-17</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Thursday</li>
+<li><span class="meta-k">Reading time</span>7 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-17.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X added, off by default, a filter that removes from For You the posts already seen on another account on the same device, and per-device account recording started right away in production.</div>
+</div>
+<div class="prose">
+<h2 id="1-posts-seen-from-another-account-now-have-an-exclusion-path--x"><span class="num">1</span>Posts seen from another account now have an exclusion path — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/716b683178296a7b109de7c3b16273d7d2ebb040" target="_blank" rel="noopener">xai-org/x-algorithm@716b683</a> — GitHub, 2026-12-16, code. In these notes&#39; numbering, this is Gen4+Gen81.4 (the number these notes assigned, in order, to xai-org/x-algorithm commits after the release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> In X For You, home-mixer (the service that gathers, filters and orders candidates) already filters out seen posts in several layers. Until now, the impression bloom filter (a small probabilistic structure holding the post ids a user has seen) and served history (the server&#39;s record of recently served posts) were used only within one account and one app platform. As a result, switching accounts on one device or moving from phone to web could show the same post again. This commit adds, off by default, exclusion paths that cross these two boundaries, and adds a &quot;dwell time after 5 minutes&quot; term to the ranking weighted sum with weight 0.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. A filter that removes posts seen by another account on the same device was added, off by default</span></p></div>
+<ul>
+<li>With the switch on, it merges the bloom filters of up to 5 other accounts recently used on the same device into the already-seen-posts filter <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/query_hydrators/cross_account_seen_query_hydrator.rs" target="_blank" rel="noopener"><code>cross_account_seen_query_hydrator.rs:12-14</code></a>.<ul>
+<li>The switch is <code>EnableCrossAccountSeenFilter</code>, and the mirror default is false (<a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1751-1756</code></a>).</li>
+<li>The device list is stored in Valkey (a Redis-compatible store) under the key <code>hda:1:{device_id}</code>, as account ids and last-used times.</li>
+<li>The filter-side change is one line in <code>previously_seen_posts_filter.rs</code> that appends the other accounts&#39; entries. With the switch off, that list is empty, so behavior is the same as before.</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">pub(crate) const DEVICE_ACCOUNTS_WINDOW_MS: i64 = params::MAX_POST_AGE as i64 * 1000;
+pub(crate) const DEVICE_ACCOUNT_REFRESH_MS: i64 = 6 * 60 * 60 * 1000;
+const MAX_OTHER_ACCOUNTS: usize = 5;
+</code></pre></figure>
+<ul>
+<li>Recording which accounts were used on each device runs in production right away, regardless of the switch <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/side_effects/record_device_account_side_effect.rs" target="_blank" rel="noopener"><code>record_device_account_side_effect.rs:24-31</code></a>.<ul>
+<li>The conditions are <code>is_prod()</code>, a device id being present, a successful device-list read, and this account&#39;s last record being older than 6 hours.</li>
+<li>The record removes entries outside the post max-age (<code>MAX_POST_AGE</code>) window and sets a TTL of the same length.</li>
+</ul>
+</li>
+<li>This appears to be an order of accumulating data first and turning the filter on later <span class="badge est">inferred</span>. The evidence is that only the side that fills the device list the filter reads is on in production.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. A path that also excludes posts recently served on other platforms was added, off by default</span></p></div>
+<ul>
+<li>With the switch on, it also reads the served history of the two platforms among Android, iPhone and web that did not make the request, and merges it into the exclusion of posts served in the last 10 minutes <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/query_hydrators/served_history_query_hydrator.rs" target="_blank" rel="noopener"><code>served_history_query_hydrator.rs</code></a>.<ul>
+<li>The switch is <code>EnableCrossPlatformServedIds</code>, and the mirror default is false (<a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1550-1555</code></a>).</li>
+<li>If a lookup on another platform fails, it only increments a metric and is ignored.</li>
+<li>Follow recommendations, feed surveys and carousel fatigue judgments still use only the requesting platform&#39;s history.</li>
+</ul>
+</li>
+<li>This code is the first to show that served history is stored separately per platform <span class="badge ok">verified</span> — same file.</li>
+<li>Regardless of the switch, the recent served list is now sorted by serve time, newest first, and cut to 100 <span class="badge ok">verified</span> — same file. When only the same platform is read, the store already returns newest first, so the result is likely the same <span class="badge est">inferred</span>.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. A term for dwell time after 5 minutes was added to the ranking weighted sum with weight 0</span></p></div>
+<ul>
+<li>VMRanker (a value model service that multiplies Phoenix predictions by weights and sums them) gained a term that takes the &quot;home dwell seconds after 5 minutes&quot; prediction minus the in-request mean <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:90-95</code></a>.<ul>
+<li>The mirror default of the weight <code>FutureTime5mWeight</code> is 0.0, so scores are currently unchanged.</li>
+<li>home-mixer reads position 4 of the Phoenix continuous-value output and multiplies it by 300 to convert it to seconds (<a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/scorers/phoenix_scorer.rs" target="_blank" rel="noopener"><code>scorers/phoenix_scorer.rs:38-39, 321-325</code></a>).</li>
+</ul>
+</li>
+<li>The config that trains this head was released together with it <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/phoenix/xrex/configs/xrecsys.py" target="_blank" rel="noopener"><code>phoenix/xrex/configs/xrecsys.py:757-766</code></a>.<ul>
+<li>The loss applies a huber loss to the relative value after subtracting the mean of the other candidates in the same request, and the weight is 0.1.</li>
+<li>Only during training does it add a bias per feed-position bucket to absorb position effects, and serving subtracts it, using position debiasing (processing that removes the bias created by impression position).</li>
+</ul>
+</li>
+<li>Whether this value means &quot;time spent on Home during the 5 minutes after viewing the post&quot; cannot be known because there is no label-generation code <span class="badge est">inferred</span>. The only evidence is the name and the 300-second scale.</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-python" data-lang="python">MODEL_CFGS[&quot;home_direct_packed_ft5m&quot;] = {
+    **MODEL_CFGS[&quot;home_direct_packed&quot;],
+    &quot;home_future_time_5m_loss_weight&quot;: 0.1,
+    &quot;ft_position_debias_slots&quot;: (HOME_FUTURE_TIME_5M_ACTION_INDEX,),
+    ...
+}
+</code></pre></figure>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">D. One safety label cache was deleted and the invited-reply verdict was widened</span></p></div>
+<ul>
+<li>The safety label cache kept in Dragonfly (a Redis-compatible in-memory store) and its invalidation code were all deleted <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/716b683178296a7b109de7c3b16273d7d2ebb040" target="_blank" rel="noopener">commit diff</a>.<ul>
+<li>The deleted files are <code>safety-label-source/dragonfly.rs</code>, four files under <code>dragonfly/</code>, and <code>probe.rs</code>.</li>
+<li>Label lookups now go to twemcache and Manhattan (the label store), and the Manhattan lookup timeout was cut from 60ms to 35ms (<a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/safety-label-source/remote.rs" target="_blank" rel="noopener"><code>safety-label-source/remote.rs</code></a>).</li>
+<li>The behavior of judging with an expired cached label when a lookup fails (2026-11-13 commit) remains in <code>source.rs</code>.</li>
+</ul>
+</li>
+<li>abuse-enforcement (a service that takes automatic action on accounts and posts based on model scores) now looks at up to 8 ancestor posts and the conversation root to hide invited replies <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/abuse-enforcement-service/service-lib/src/invited_reply.rs" target="_blank" rel="noopener"><code>service-lib/src/invited_reply.rs</code></a>.<ul>
+<li>An invitation is the case where an ancestor mentioned the reply author, replied to them, quoted them, or they own the thread. The constant is <code>DEFAULT_MAX_CHAIN_HOPS = 8</code> and the traversal time budget is 2 seconds.</li>
+<li>If the ancestors cannot be read, the action is skipped, but if the intermediate ancestors and the root are all deleted, the action is taken.</li>
+<li>In the 2026-11-24 commit it looked at only one parent post. There is no switch, so it applies immediately.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>Three video quality labels (third-party watermark, close to a still image, not high resolution) started being included in VMRanker requests, and the public scoring code does not yet read them <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/scorers/vm_ranker_debias_payload.rs" target="_blank" rel="noopener"><code>vm_ranker_debias_payload.rs</code></a>.</li>
+<li>The rollout of Grox&#39;s (an LLM content annotation pipeline) video hidden-overlay check increased from 1% to 5% <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/grox/flows/ptos/constants.py" target="_blank" rel="noopener"><code>grox/flows/ptos/constants.py</code></a>.</li>
+<li>VF (visibility filtering, a service that filters impressions with safety rules) gained a search-only verdict RPC and four search levels. Home timeline rules did not change <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/visibility-filtering/rules/search_rules.rs" target="_blank" rel="noopener"><code>visibility-filtering/rules/search_rules.rs</code></a>.</li>
+<li>A list setting that excludes verified organization accounts from automatic action was added to abuse-enforcement, and if the list is empty no one is excluded <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/abuse-enforcement-service/types/src/action_control.rs" target="_blank" rel="noopener"><code>types/src/action_control.rs</code></a>.</li>
+<li>In shadow traffic (replica requests whose scores are only recorded and not used for serving), the Experiment4Fou cluster ratio went from 0.3 to 0 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:118</code></a>.</li>
+<li>A training config for two-tower retrieval (candidate generation that builds vectors for users and posts separately and finds the closest ones) dedicated to the immersive surface, campaign features for the ads ranker (off by default), and training stabilization code changed together <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/716b683178296a7b109de7c3b16273d7d2ebb040" target="_blank" rel="noopener">commit diff</a>.</li>
+</ul>
+<blockquote>
+<p>&quot;mirrored from config feature-switch defaults; last sync 2026-12-15T16:00:45Z&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/716b683178296a7b109de7c3b16273d7d2ebb040/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:1</code></a>, 2026-12-16 commit</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> <code>## Summary</code>: raised the reference commit to 716b683. Added a future_time_5m row to the <code>### Weights</code> table and one line to the section&#39;s change log. Added three bullets (another account on the device, device record, other platform) under the 6-layer bullet in <code>## Feedback signals</code>. Added a video quality label bullet to the <code>### Phoenix</code> section. In the <code>## Safety</code> section, replaced the two Dragonfly cache bullets with the fact of their deletion, moved the previous content to the section&#39;s change log, and revised the invited-reply bullet to the 8-ancestor basis. Added one row each to the source sha table and the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> X is preparing to exclude already-seen posts by device and person, not by account. The evidence is that only the per-device account record was turned on in production while the filter stays off, so the time it turns on is left as an inference. ⚠ Claim changed: the invalidation and re-read rules of the Dragonfly safety label cache, which the canon described as current behavior, disappeared from the code with this commit.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>The definition of the future_time_5m label — only the training config exists and there is no label-generation code, so it stays an inference.</li>
+<li>The sync in which EnableCrossAccountSeenFilter turns on — once on, For You duplicates for multi-account users decrease. Check it together with the mirror header.</li>
+<li>Whether the Dragonfly label cache was used in production serving — the ramp default may have been 0 serving, so we cannot tell whether this deletion is a rollback or a cleanup <span class="badge est">inferred</span>.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-16.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-16</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-17.html" data-title="일일 리포트 2026-12-17"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
