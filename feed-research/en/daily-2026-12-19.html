@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-19 — feed-research</title>
+<meta name="description" content="In one line: X added a prediction of &quot;whether the user will stay longer on Home for 5 minutes after viewing this post&quot; to the For You score for the first…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-19.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-19.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-19.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-19.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-19 — feed-research">
+<meta property="og:description" content="In one line: X added a prediction of &quot;whether the user will stay longer on Home for 5 minutes after viewing this post&quot; to the For You score for the first…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-19.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-19.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-19">2026-12-19</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Saturday</li>
+<li><span class="meta-k">Reading time</span>9 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-19.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>2</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X added a prediction of &quot;whether the user will stay longer on Home for 5 minutes after viewing this post&quot; to the For You score for the first time. It gave 0.000225 to a term it had set to weight 0 two days earlier.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">3</span></summary><ol><li><a href="#1-home-dwell-prediction-for-5-minutes-ahead-enters-the-score--x"><span class="num">1</span>Home dwell prediction for 5 minutes ahead enters the score — X</a></li><li><a href="#2-new-author-boost-returned-to-002--x"><span class="num">2</span>New-author boost returned to 0.02 — X</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<p>Other changes reviewed today:</p>
+<ul>
+<li>X restored the new-author boost from 0.015 to 0.02. The value lowered in early October returned to the original.</li>
+<li>X started passing the client&#39;s session time, session depth, and gap since the previous session to ranking model requests.</li>
+<li>X added an option, off by default, to the filter that removes posts seen on other accounts, which exempts posts from followed accounts.</li>
+</ul>
+<h2 id="1-home-dwell-prediction-for-5-minutes-ahead-enters-the-score--x"><span class="num">1</span>Home dwell prediction for 5 minutes ahead enters the score — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/309040d8cd96f381f322f477d33d231975821a98" target="_blank" rel="noopener">xai-org/x-algorithm@309040d</a> — GitHub, 2026-12-17, code. In these notes&#39; numbering, this is Gen4+82 (the number these notes assigned in sequence to xai-org/x-algorithm commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> The For You order at X is set by Phoenix (a Grok-based Transformer ranking model), which predicts per-action probabilities and continuous values for each candidate, and by VMRanker (a value model service that multiplies these predictions by weights and sums them), which computes the weighted sum. Default weights are published in a cron mirror (a file that syncs production feature switch defaults into the repo code) copied daily from the production config. The 2026-12-16 commit had set to weight 0 a term that takes the &quot;5-minute-later Home dwell seconds&quot; prediction minus the in-request mean. This commit raises that weight to 0.000225 and widens the session context inputs and the teacher recording scope.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The 5-minute Home dwell term was turned on at weight 0.000225</span></p></div>
+<ul>
+<li>In the 2026-12-16 sync mirror, the weight of the &quot;5-minute-later Home dwell&quot; term went from 0.0 to 0.000225 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:90-95</code></a>.<ul>
+<li>The parameter is <code>FutureTime5mWeight</code> (key <code>rust_home_mixer_future_time_5m_weight</code>).</li>
+<li>The sync time in the mirror header is 2026-12-16T16:00:39Z.</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">param!(
+    FutureTime5mWeight,
+    f64,
+    &quot;rust_home_mixer_future_time_5m_weight&quot;,
+    0.000225
+);
+</code></pre></figure>
+<ul>
+<li>Because this term multiplies the predicted seconds minus the in-request candidate mean, a candidate predicted to stay 100 seconds longer than the mean receives 0.0225 more <span class="badge ok">verified</span> (arithmetic). The term&#39;s definition is in <a href="daily-2026-12-17.html">daily 2026-12-17</a>.<ul>
+<li>For comparison, the favorite weight in the same mirror is 0.708 and the new-author boost is 0.02. If deviations are on the order of tens of seconds, the effect is of a similar size to the new-author boost <span class="badge est">inferred</span>. The basis is that the actual distribution of predicted values is not public, so the comparison rests on arithmetic alone.</li>
+</ul>
+</li>
+<li>The name of this slot in the continuous-value head enum is <code>BRIDGE_PROBABILITY</code> <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto" target="_blank" rel="noopener"><code>recsys.proto:819-825</code></a>.<ul>
+<li>The teacher code of home-mixer (the service that collects, filters, and orders candidates) pairs this name with the <code>home_future_time_5m_secs</code> score.</li>
+<li>The code does not explain why the name &quot;probability of leading to the next session&quot; and the value &quot;dwell seconds after 5 minutes&quot; point to the same head <span class="badge est">inferred</span>. The basis is only that the enum name and the score field name differ.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Session context started to be carried in Phoenix requests</span></p></div>
+<ul>
+<li>home-mixer passes the current session time, current session depth, and gap since the previous session sent by the client into the Phoenix request context as they are <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/home-mixer/util/phoenix_request.rs" target="_blank" rel="noopener"><code>util/phoenix_request.rs:122-128</code></a>.<ul>
+<li>The proto fields are <code>curr_session_time</code> (32), <code>curr_session_depth</code> (33), and <code>prev_session_gap</code> (34) of <code>ClientContext</code>.</li>
+<li>There is no switch; the values are carried whenever they are present.</li>
+</ul>
+</li>
+<li>In the same commit, the Home retrieval training config turned on the time gap feature <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/phoenix/xrex/configs/xrecsys_two_tower.py" target="_blank" rel="noopener"><code>phoenix/xrex/configs/xrecsys_two_tower.py:454-479</code></a>.<ul>
+<li>It sets <code>enable_time_gap: True</code> and <code>time_gap_lr_scale: 4.0</code>, and the dense optimizer changed from Adam to <code>muon_h</code>, a Muon-family optimizer (one that updates matrix parameters by orthogonalizing them).</li>
+</ul>
+</li>
+<li>That the session context and the 5-minute dwell term entered in the same commit appears to be a shift of the objective toward longer sessions <span class="badge est">inferred</span>. The basis is that both changes deal with &quot;how long this visit continues&quot;, and we did not find code in this diff where the ranking model reads the session fields.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. Five continuous-value heads were added to the teacher record</span></p></div>
+<ul>
+<li>Teacher re-scoring (a side effect that stores the per-head predictions of posts actually served in a cache as training labels) now records 22 probability heads and 5 continuous-value heads together <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/home-mixer/side_effects/teacher_score_side_effect.rs" target="_blank" rel="noopener"><code>side_effects/teacher_score_side_effect.rs:45-62</code></a>.<ul>
+<li>Head 47, <code>CLIENT_TWEET_VIDEO_OPEN</code>, was added to the probability heads, taking them from 21 to 22 (<a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1483-1494</code></a>).</li>
+<li>The continuous-value heads are profile dwell seconds, dwell time, dwell time after click, video continued-watch seconds, and Home dwell seconds after 5 minutes. When a value is missing, it is filled with NaN and only a metric is incremented.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The maximum result count of the SimClusters (an embedding that maps users and posts to about 145,000 interest clusters) candidate source changed from a constant to a switch, and the default is still 800 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/home-mixer/sources/simclusters_source.rs" target="_blank" rel="noopener"><code>sources/simclusters_source.rs</code></a>.</li>
+<li>A switch that attaches a card showing per-post prediction heads as an auxiliary frame inside the post was introduced, off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/home-mixer/util/heads_card.rs" target="_blank" rel="noopener"><code>util/heads_card.rs</code></a>.</li>
+<li>Media presence and view count were added to the VMRanker debias correction input <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/home-mixer/scorers/vm_ranker_debias_payload.rs" target="_blank" rel="noopener"><code>scorers/vm_ranker_debias_payload.rs</code></a>.</li>
+<li>The safety label client was moved from the VF (visibility filtering, a service that filters impressions by safety rules) crate into a separate crate, and the verdict rules did not change <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/309040d8cd96f381f322f477d33d231975821a98" target="_blank" rel="noopener">commit diff</a>.</li>
+<li>The Grok 4.6 model name for ads, an ad product SID field, and path tests for abuse-enforcement (a service that takes automatic action based on model scores) came in together <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/309040d8cd96f381f322f477d33d231975821a98" target="_blank" rel="noopener">commit diff</a>.</li>
+</ul>
+<blockquote>
+<p>&quot;mirrored from config feature-switch defaults; last sync 2026-12-16T16:00:39Z&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/309040d8cd96f381f322f477d33d231975821a98/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:1</code></a>, 2026-12-17 commit</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> Fixed the future_time_5m value in the <code>### Weights</code> table to 0.000225 with the reference sync, and added one line to the change log below the table. Added a session-context bullet to <code>## Feedback signals</code>. Revised the teacher bullet in <code>### Training and serving infrastructure</code> to 22 heads and 5 continuous values, and continued it in the section&#39;s change log. Added one row each to the source sha table and the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> X&#39;s For You score began to directly reward &quot;whether the user stays longer on Home after this post,&quot; not only reactions to individual posts. The basis is that a positive weight entered a term that was set to 0 two days earlier. Together with the session context inputs in the same commit, we read this as a change aimed at session continuation, but we treat that intent as an inference.</p></div>
+<h2 id="2-new-author-boost-returned-to-002--x"><span class="num">2</span>New-author boost returned to 0.02 — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/706805eb64838b32149655d53aad106794f71122" target="_blank" rel="noopener">xai-org/x-algorithm@706805e</a> — GitHub, 2026-12-18, code. In these notes&#39; numbering, this is Gen4+83.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> The new-author boost is an adjustment factor that adds to the weighted-sum score of posts from authors with few impressions. It was 0.02 at the Gen4 release, and it went down to 0.015 in the home-mixer mirror on 2026-10-07 and in the vm-ranker mirror on 2026-12-05. This commit raises both mirrors to 0.02 and adds options, off by default, to the already-seen posts filter and the video carousel filter.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The new-author boost is 0.02 in both mirrors</span></p></div>
+<ul>
+<li>In the 2026-12-17 sync mirror, <code>PostUnexploredWeight</code> rose from 0.015 to 0.02 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:570-575</code></a>.<ul>
+<li>The vm-ranker mirror has the same value (<a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:102-107</code></a>).</li>
+<li>On the vm-ranker side, the setting that also gives this boost to OON (posts from accounts the user does not follow) candidates is unchanged.</li>
+</ul>
+</li>
+<li>Returning 0.015, used for about two and a half months, to the Gen4 release value appears to end the downward experiment <span class="badge est">inferred</span>. The basis is only that the new value is exactly the earlier value.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. The other-account filter can now exempt posts from followed accounts</span></p></div>
+<ul>
+<li>The filter that removes posts seen by other accounts on the same device (introduced 2026-12-16, off by default) gained an option to exempt in-network (followed accounts&#39;) candidates <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/home-mixer/filters/previously_seen_posts_filter.rs" target="_blank" rel="noopener"><code>filters/previously_seen_posts_filter.rs:18-24</code></a>.<ul>
+<li>The switch is <code>CrossAccountSeenInNetworkExemption</code>, and its values are <code>&quot;none&quot;</code>, <code>&quot;all&quot;</code>, and <code>&quot;original_posts&quot;</code> (exempts only originals, not reposts). The mirror default is <code>&quot;none&quot;</code>.</li>
+<li>The account&#39;s own bloom filter (a probabilistic data structure holding seen post ids) always applies regardless of the exemption.</li>
+</ul>
+</li>
+<li>This appears to be preparation to prevent the side effect of new posts from people I follow disappearing because of another account&#39;s history <span class="badge est">inferred</span>. The basis is that the exemption is defined only for in-network candidates.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. Pasted videos now follow the original&#39;s quality labels too</span></p></div>
+<ul>
+<li>A post that took another post&#39;s video and pasted it also loads the original post&#39;s video quality labels (third-party watermark, still image, low resolution) into VMRanker <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/home-mixer/scorers/vm_ranker.rs" target="_blank" rel="noopener"><code>scorers/vm_ranker.rs:185-233</code></a>.<ul>
+<li>The label lookup collects, starting from the top weighted-sum candidates, the original post ids and the original ids of pasted videos without duplicates, and queries up to the cap.</li>
+<li>The test confirms that with a cap of 5 the lookup ids become <code>[1, 3, 4, 6, 2]</code>.</li>
+</ul>
+</li>
+<li>As of the 2026-12-17 commit, the public scoring code does not yet read these labels, so scores currently do not change <span class="badge ok">verified</span> — <a href="daily-2026-12-17.html">daily 2026-12-17</a>.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>A list switch that removes videos carrying specified safety labels from the video carousel was introduced, and the default list is empty <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/home-mixer/filters/video_carousel_filter.rs" target="_blank" rel="noopener"><code>filters/video_carousel_filter.rs</code></a>.</li>
+<li>Experiment20Fou was removed from the shadow traffic (replicated requests whose scores are only recorded and not used in serving) cluster list <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:97-120</code></a>.</li>
+<li>The rollout of the hidden-overlay check for videos in Grox (an LLM content annotation pipeline) went back from 5% to 1%, and videos with abrupt scene cuts are excluded from overlay evidence generation <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/grox/flows/ptos/constants.py" target="_blank" rel="noopener"><code>grox/flows/ptos/constants.py</code></a>.</li>
+<li>A new v2 model file for the reply-ranking two-tower (a structure that builds separate vectors for users and posts and finds the nearest ones) was added, and Phoenix requests gained organic stream and per-surface engagement count fields <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/706805eb64838b32149655d53aad106794f71122" target="_blank" rel="noopener">commit diff</a>.</li>
+<li>VF&#39;s hydration layer and safety label lookup code were restructured across about 100 files <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/706805eb64838b32149655d53aad106794f71122" target="_blank" rel="noopener">commit diff</a>.</li>
+</ul>
+<blockquote>
+<p>&quot;mirrored from config feature-switch defaults; last sync 2026-12-17T16:00:32Z&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/706805eb64838b32149655d53aad106794f71122/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:1</code></a>, 2026-12-18 commit</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> Raised the reference commit in <code>## Summary</code> to 706805e. Fixed the post_unexplored value in the new-author boost table and the weights table to 0.02, and moved the earlier value to the change logs of both sections. Added an in-network exemption bullet to <code>## Feedback signals</code>, and a pasted-video bullet under the video quality label bullet in the <code>### Phoenix</code> section. Added one row each to the source sha table and the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> X abandoned the experiment of reducing new-author exposure and went back to the boost it had at the Gen4 release. The basis is that the value returned to exactly 0.02; the experiment results are not public, so we treat the reason as an inference.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>Whether the ranking model reads the session time, depth, and gap fields — this time we did not read all of the training feature code, so it stays an inference.</li>
+<li>Why the 5-minute dwell head is named BRIDGE_PROBABILITY — once the label generation code appears, the definition can be confirmed.</li>
+<li>The commit in which the VMRanker scoring code starts reading video quality labels — from then on, label inheritance of pasted videos affects the score.</li>
+<li>Two new post candidates on r/RedditEng, &quot;An In-Depth Look at the Notifications Recommender System&quot; and &quot;LLM alignment for Safety&quot; — checked only by WebSearch on <a href="https://www.reddit.com/r/RedditEng/" target="_blank" rel="noopener">r/RedditEng</a>. We could not confirm the body, post URLs, or publication dates, so we did not write them as fact.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-18.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-18</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-19.html" data-title="일일 리포트 2026-12-19"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
