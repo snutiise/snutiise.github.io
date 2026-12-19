@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-20 — feed-research</title>
+<meta name="description" content="In one line: Netflix published an experiment in which an LLM recommends titles by generating their semantic IDs one token at a time. Accuracy on new…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-20.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-20.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-20.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-20.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-20 — feed-research">
+<meta property="og:description" content="In one line: Netflix published an experiment in which an LLM recommends titles by generating their semantic IDs one token at a time. Accuracy on new…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-20.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-20.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-20">2026-12-20</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Sunday</li>
+<li><span class="meta-k">Reading time</span>6 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-20.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>3</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>Netflix published an experiment in which an LLM recommends titles by generating their semantic IDs one token at a time. Accuracy on new releases rose substantially, but the results are still offline.</div>
+</div>
+<div class="prose">
+<h2 id="1-netflix-published-an-experiment-in-which-an-llm-generates-semantic-ids-to-recommend-titles--netflix"><span class="num">1</span>Netflix published an experiment in which an LLM generates semantic IDs to recommend titles — Netflix</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">Generative Recommendation at Netflix with Semantic IDs</a> — Netflix TechBlog, 2026-12-19, blog post. The original paper is <a href="https://arxiv.org/abs/2610.15864" target="_blank" rel="noopener">Personalized LLM Recommendation with Semantic IDs: Autoregressive Beam Search vs. Multi-Token Prediction (arXiv 2610.15864)</a> (2026-10-11), and today only the blog post was read.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Newly released titles have a synopsis and cast but almost no viewing history, so a recommendation model that learns from viewing history has trouble finding the right viewers. With a Semantic ID (SID, an identifier that represents an item as a short code sequence learned from content), similar titles share the leading part of the code, so a new release is connected to titles the model already knows. In 2026-07 Netflix published GenRec, a ranker that attaches a catalog ranking head to an LLM backbone, and that paper stated itself that GenRec is not in the SID family. This post experiments offline with recommendation in which the LLM generates SIDs directly, and compares two ways of generating the SID tokens.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Netflix is also experimenting with recommendation in which an LLM generates SIDs</span></p></div>
+<ul>
+<li><p>Each title receives a 4-token SID learned from a content representation <span class="badge ok">verified</span> — <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">blog post</a>.</p>
+<ul>
+<li>The leading codes capture broad similarity and the later codes capture detail. The codes are learned from content representations such as embeddings, not from genre labels.</li>
+<li>So two related thrillers can share the same leading part of the SID, as the post explains with Figure 1.</li>
+</ul>
+</li>
+<li><p>One model handles recommendation and title question answering together <span class="badge ok">verified</span> — same blog post.</p>
+<ul>
+<li>SID tokens are added to the LLM vocabulary, and the model is trained on recommendation examples, title questions, and general instructions. The training examples refer to a title by both its name and its SID.</li>
+<li>For a recommendation request, the model reads the member&#39;s interaction history and context and generates the SIDs of relevant titles. For a title question, it produces an answer that mixes text and SIDs.</li>
+</ul>
+</li>
+<li><p>Recommendations come out of the LLM&#39;s ordinary text-generation output layer. This replaced the earlier model&#39;s catalog-sized ranking layer (an auxiliary retrieval head) <span class="badge ok">verified</span> — same blog post.</p>
+<ul>
+<li>The earlier model used for comparison has the same Qwen3-8B backbone and has no SIDs.</li>
+<li>This earlier model appears to be in the same family as GenRec <span class="badge est">inferred</span>. The evidence is that GenRec is also a structure with a catalog ranking head attached to an LLM, and the post does not use the name GenRec.</li>
+</ul>
+</li>
+<li><p>All results are offline, and online experiments were left as the next step <span class="badge ok">verified</span> — same blog post.</p>
+<blockquote>
+<p>&quot;Our next steps include testing these findings in online experiments, exploring different SID lengths and task mixtures, and making the model less sensitive to how a request is phrased.&quot;
+— <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">Generative Recommendation at Netflix with Semantic IDs</a> (blog post), 2026-12-19</p>
+</blockquote>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Generating one token at a time won on quality and training cost, so it became the default</span></p></div>
+<ul>
+<li>It chose autoregressive generation (picking the next token one at a time after seeing the earlier tokens) as the default <span class="badge ok">verified</span> — same blog post.<ul>
+<li>It explores multiple title candidates with beam search (a search that keeps several candidate prefixes at once and extends them).</li>
+<li>Constrained decoding (restricting every decoding step to the SIDs in the valid catalog for the request) blocks the SIDs of titles that do not exist or cannot be watched.</li>
+<li>Computation over the member&#39;s history is reused across beam candidates to cut duplicate work.</li>
+</ul>
+</li>
+<li>The comparison target is MTP (multi-token prediction, in which separate output layers predict the 4 codes in parallel) <span class="badge ok">verified</span> — same blog post.<ul>
+<li>The post wrote that parallel prediction does not enforce dependence between codes, so codes that are each plausible can combine into a bad SID.</li>
+<li>To compensate, it compared against an improved version that adds a ranking objective that places the correct title above other candidates using the completed SID&#39;s score.</li>
+</ul>
+</li>
+<li>On Qwen3-8B, autoregressive had higher offline quality and cheaper training than MTP <span class="badge ok">verified</span> — same blog post.<ul>
+<li>The metric is nMRR (normalized mean reciprocal rank, higher when relevant titles are placed higher), and all figures are relative changes.</li>
+<li>Overall ranking was +2.0%, discovery (predicting titles the member has not seen before) +7.3%, title question answering accuracy +2.0%, and training cost −62%.</li>
+<li>On a smaller model as well, autoregressive was better on all the quality metrics reported.</li>
+</ul>
+</li>
+<li>MTP led on serving throughput and new-release ranking <span class="badge ok">verified</span> — same blog post.<ul>
+<li>It processed about 75% more requests per second, and on new-release ranking autoregressive was 0.8% lower.</li>
+<li>The post wrote that MTP is still useful for applications where throughput is the priority or scores for the whole catalog are needed.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. SID raised new-release recommendation substantially but reduced language ability, which RL restored</span></p></div>
+<ul>
+<li>The full SID system was +77.3% more accurate on new releases than the earlier model without SIDs <span class="badge ok">verified</span> — same blog post.<ul>
+<li>The comparison point is after initial fine-tuning and before the additional reinforcement learning stage (Table 1 description).</li>
+<li>The post uses this result as evidence for using content-based IDs for cold start.</li>
+</ul>
+</li>
+<li>Fine-tuning with the SID vocabulary made instruction-following and general-knowledge benchmarks worse than the baseline without SIDs <span class="badge ok">verified</span> — same blog post.<ul>
+<li>An additional reinforcement learning stage largely recovered instruction following. IFEval became +12.8%.</li>
+</ul>
+</li>
+<li>Training on title questions improved question answering substantially but left overall ranking almost unchanged <span class="badge ok">verified</span> — same blog post.<ul>
+<li>The post wrote that sharing a model does not guarantee that tasks help each other. So the next experiment splits content training into continual pre-training and recommendation training into SFT.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>Packing examples of different lengths, saving memory for large-vocabulary training, and improving the distribution of training state across GPUs made training about 2.8× faster than the earlier baseline and cut cost by 73% <span class="badge ok">verified</span> — <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">blog post</a>.</li>
+</ul>
+<blockquote>
+<p>&quot;The largest gain (+77.3% accuracy boost) was for new titles, where viewing history offers the least help. This supports using content-based IDs for cold-start recommendations.&quot;
+— <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">Generative Recommendation at Netflix with Semantic IDs</a> (blog post), 2026-12-19</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> At the end of <code>## Candidate generation (retrieval)</code> in <a href="netflix.html">services/netflix.md</a>, we added a bullet on the SID generative retrieval offline experiment and the inference that the earlier model is in the GenRec family. We added a +77.3% new-release bullet to <code>## Cold start</code>, and changed &quot;Does Netflix use semantic IDs&quot; in <code>## Open questions</code> to &quot;in production&quot;, noting that only offline experiments exist. We added the blog post and the paper to <code>## Sources</code> and updated the last-updated date. We added an SID experiment sub-bullet to the Netflix bullet in <code>## Who uses this</code> of <a href="llm-in-recsys.html">topics/llm-in-recsys.md</a>. We added one canon-update line to the generative retrieval / semantic ID thread in <a href="radar.html">radar.md</a>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> ⚠ Claim changed: the canon statement &quot;there is no primary source that Netflix uses semantic IDs&quot; now becomes &quot;there is a primary source for an offline experiment, and no production claim&quot;. Netflix is testing GenRec&#39;s ranking-head approach and the SID generation approach side by side on the same Qwen3-8B <span class="badge est">inferred</span>. The evidence is that this post&#39;s comparison baseline is an LLM without SIDs that has a catalog ranking layer.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>The body of arXiv 2610.15864 — it can confirm whether the earlier model is GenRec, the baselines and data scale, and the full figures in Table 1. Today&#39;s inference that it is in the GenRec family remains unresolved.</li>
+<li>Results of online experiments for Netflix SID recommendation — the blog post named them as the next step.</li>
+<li>Candidate new r/RedditEng posts &quot;An In-Depth Look at the Notifications Recommender System&quot; and &quot;LLM alignment for Safety&quot; — only the titles were confirmed through WebSearch on <a href="https://www.reddit.com/r/RedditEng/" target="_blank" rel="noopener">r/RedditEng</a>. We could not confirm the body, the post URLs, or the publication dates, so we did not write them as fact.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-19.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-19</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-20.html" data-title="일일 리포트 2026-12-20"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
