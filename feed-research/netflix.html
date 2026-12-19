@@ -46,7 +46,7 @@
 <h1 id="netflix">Netflix</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">갱신</span><time datetime="2026-12-13">2026-12-13</time></li>
+<li><span class="meta-k">갱신</span><time datetime="2026-12-20">2026-12-20</time></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="목차"><details class="toc toc-long"><summary>목차<span class="toc-n">13</span></summary><ol><li><a href="#한-줄-요약">한 줄 요약</a></li><li><a href="#세대-구분--이것을-먼저-알아야-자료가-헷갈리지-않는다">세대 구분</a></li><li><a href="#피드-지면">피드 지면</a></li><li><a href="#후보-생성-retrieval">후보 생성 (retrieval)</a></li><li><a href="#랭킹">랭킹</a><ol><li><a href="#foundation-model-2025-프로덕션">Foundation Model (2025, 프로덕션)</a></li><li><a href="#genrec-2026-대규모-ab">GenRec (2026, 대규모 A/B)</a></li><li><a href="#genrec의-서빙-층--별도-블로그로-공개-2026-07">GenRec의 서빙 층</a></li><li><a href="#genrec-arxiv-논문--블로그가-안-밝힌-정량치-2026-08-10">GenRec arXiv 논문</a></li><li><a href="#목적함수--가중합이-아니라-retention-계열">목적함수</a></li><li><a href="#고전-세대-랭커-참고용-2015">고전 세대 랭커 (참고용, 2015)</a></li></ol></li><li><a href="#재순위다양성필터">재순위·다양성·필터</a></li><li><a href="#아트워크비디오-프리뷰-개인화--maps-multimodal-asset-personalization-at-scale-2026-08-프로덕션">아트워크·비디오 프리뷰 개인화</a><ol><li><a href="#clip-기반-통합-two-tower--5개-캔버스-타입-단일-모델">CLIP 기반 통합 two-tower</a></li><li><a href="#mediafm--자체-tri-modal-foundation-model-비디오-프리뷰용">MediaFM</a></li><li><a href="#popularity-based-winner--오프라인-프록시-태스크">Popularity-Based Winner</a></li><li><a href="#netflix-embedding-store--인프라-레이어">Netflix Embedding Store</a></li><li><a href="#의미--아트워크프리뷰가-개인화-스택의-별개-축이-됐다">의미</a></li></ol></li><li><a href="#콜드스타트">콜드스타트</a></li><li><a href="#피드백-신호">피드백 신호</a></li><li><a href="#학습-주기평가">학습 주기·평가</a><ol><li><a href="#counterfactual-observability-프레임워크-2026-09-recsys-2026">Counterfactual observability 프레임워크 (2026-09, RecSys 2026)</a></li><li><a href="#추천의-가치-측정--선택-모델--소규모-nudge-ab-검증-ijio-논문-ec-26">추천의 가치 측정</a></li></ol></li><li><a href="#광고">광고</a></li><li><a href="#열린-질문">열린 질문</a></li><li><a href="#출처">출처</a></li></ol></details></nav>
 <div class="prose">
@@ -187,6 +187,13 @@
 <li>FM 시대에는 임베딩 스토어에 회원 임베딩과 타이틀 임베딩을 일 단위로 배치 생산한다. 이 임베딩은 검색용이 아니라 다운스트림 모델의 피처이고, 후보 소스로도 함께 쓴다 <span class="badge ok">확인</span> <a href="https://netflixtechblog.medium.com/integrating-netflixs-foundation-model-into-personalization-applications-cf176b5860eb" target="_blank" rel="noopener">FM 통합 블로그 2025</a>. 블로그는 후보 생성에 ANN을 쓰는지 밝히지 않는다 <span class="badge obs">관찰</span> 2026-10-19 (블로그 본문 1건).</li>
 <li>2026-12 서빙 블로그가 벤치마크한 CPU 추천 워크로드는 요청 하나에 평균 약 55,000개 후보 아이템을 채점한다 <span class="badge ok">확인</span> — <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving</a>(블로그, 2026-12-11).<ul>
 <li>요청당 수만 개를 앞단 축소 없이 모델이 채점하므로, 카탈로그 규모 전체 채점이라는 2015년 서술과 방향이 같다 <span class="badge est">추정</span>. 글은 이 워크로드가 어느 지면인지, 후보가 타이틀인지 다른 단위인지 밝히지 않는다.</li>
+</ul>
+</li>
+<li>2026-12-19 블로그 기준으로 Netflix는 LLM이 타이틀의 Semantic ID(SID)를 생성해 추천하는 생성형 retrieval을 오프라인에서 실험하고 있다 <span class="badge ok">확인</span> — <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">Generative Recommendation at Netflix with Semantic IDs</a>(블로그, 2026-12-19). 온라인 실험은 다음 단계로 남겼다 <span class="badge ok">확인</span>(같은 블로그).<ul>
+<li>SID는 콘텐츠 임베딩에서 학습한 4개 토큰 열이고, 비슷한 타이틀은 앞 토큰을 공유한다. LLM 어휘에 SID 토큰을 더해 추천과 타이틀 질문 응답을 한 모델로 학습한다.</li>
+<li>기본 방식은 한 토큰씩 생성하는 autoregressive 디코딩이고, beam search와 요청별 유효 카탈로그로 제한하는 constrained decoding을 함께 쓴다. Qwen3-8B에서 병렬 예측(MTP) 대비 전체 랭킹 +2.0%, 발견 +7.3%, 학습 비용 −62%였다.</li>
+<li>MTP는 초당 요청을 약 75% 더 처리해서, 처리량이 중요하거나 카탈로그 전체 점수가 필요할 때의 대안으로 남았다. 세부는 <a href="daily-2026-12-20.html">daily 2026-12-20</a>에 있다.</li>
+<li>비교 대상인 이전 모델은 카탈로그 크기의 랭킹 층을 붙인, SID 없는 Qwen3-8B 모델이다. GenRec와 같은 계열로 보인다 <span class="badge est">추정</span>. 근거는 GenRec도 카탈로그 랭킹 헤드를 붙인 LLM이라는 점이고, 글은 GenRec라는 이름을 쓰지 않는다.</li>
 </ul>
 </li>
 </ul>
@@ -558,6 +565,11 @@
 <ul>
 <li><strong>신규 타이틀(빌보드)</strong>: incrementality 밴딧이 P(play|노출)−P(play|비노출)을 최대화한다. 어차피 볼 타이틀에는 지면을 낭비하지 않는다는 뜻이다 <span class="badge ok">확인</span> <a href="https://www.slideshare.net/JayaKawale/a-multiarmed-bandit-framework-for-recommendations-at-netflix" target="_blank" rel="noopener">Kawale &amp; Amat 2018 슬라이드</a>. 전면 배포 여부는 확인하지 못했다.</li>
 <li><strong>신규 타이틀(FM)</strong>: 신규 타이틀 임베딩을 메타데이터의 가중 결합으로 초기화하고, entity age 기반 어텐션으로 ID 임베딩과 메타데이터 임베딩을 섞는다 <span class="badge ok">확인</span> FM 블로그 2025. 신규 아이템을 ID로만 다루는 X와는 정반대다.</li>
+<li><strong>신규 타이틀(SID 실험)</strong>: 학습 컷오프 뒤에 들어온 타이틀에서, SID를 쓴 LLM 추천이 SID 없는 이전 모델보다 정확도가 +77.3% 높았다 <span class="badge ok">확인</span> — <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">Generative Recommendation at Netflix with Semantic IDs</a>(블로그, 2026-12-19).<ul>
+<li>오프라인 지표이고, 추가 강화학습 전 단계의 상대 변화다. 신규 타이틀은 콘텐츠에서 만든 SID의 앞 토큰을 기존 타이틀과 공유해서 시청 이력 없이도 연결된다.</li>
+<li>낯선 SID 패턴을 가진 타이틀은 프롬프트에 콘텐츠를 더 넣거나 모델을 갱신해야 할 수 있다고 썼다 <span class="badge ok">확인</span>(같은 블로그).</li>
+</ul>
+</li>
 <li><strong>신규 콘텐츠 타입</strong>: 라이브 이벤트 콜드스타트를 다룬 사례 연구가 있고, 글로벌 실험에서 라이브 참여가 +20% 늘었다 <span class="badge ok">확인</span> <a href="https://dl.acm.org/doi/10.1145/3705328.3748112" target="_blank" rel="noopener">RecSys 2025</a>.</li>
 <li><strong>신규 회원</strong>: 가입할 때 타이틀 픽커 설문을 받는다. 설문은 선택사항이고, 건너뛰면 &quot;다양하고 인기 있는&quot; 셋을 준다 <span class="badge ok">확인</span> TMIS 2015 §5.5와 <a href="https://help.netflix.com/en/node/100639" target="_blank" rel="noopener">help.netflix.com</a>.<ul>
 <li>설문을 받는다는 사실은 2015 논문부터 현재 헬프 문서까지 확인했다.</li>
@@ -702,7 +714,7 @@
 <li>행 간 중복 허용 규칙의 1차 출처는 무엇인가.</li>
 <li>광고 랭킹 모델은 어떤 구조인가. 공개물이 없다.</li>
 <li>&quot;Hydra&quot;라는 통합 시스템명이 실재하는가. 2차 출처만 있고 1차 출처는 확인하지 못했다.</li>
-<li>semantic ID를 쓰는가. 1차 출처가 없다. PRS 2025의 semantic tokenization 발표는 Spotify 것인데, 흔히 혼동한다.</li>
+<li>semantic ID를 프로덕션에서 쓰는가. 2026-12-19 블로그는 SID 생성형 추천을 오프라인 실험으로만 보고했고, 온라인 실험은 다음 단계로 남겼다. PRS 2025의 semantic tokenization 발표는 Spotify 것인데, 흔히 혼동한다.</li>
 </ul>
 <p class="totop"><a href="#toc">↑ 목차</a></p>
 <h2 id="출처">출처</h2>
@@ -753,6 +765,8 @@
 <li><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#39;s Model Serving: From Classical ML to LLMs</a> — 2026-12-11, 블로그. JNI 추론에서 MSS를 거쳐 KServe V2 기반 통합 추론 서비스로 옮긴 경위와, CPU 추천 워크로드 하나의 토폴로지 벤치마크를 다룬다</li>
 <li><a href="https://netflixtechblog.com/engineering-ai-discover-e244944cdc38" target="_blank" rel="noopener">Engineering AI Discover</a> — 2026-11-17, 블로그. TV 앱 AI Discover 탭의 plan-and-execute 에이전트 하니스, 비동기 페이지 생성, Memory Hub와 MemberLLM 취향 요약을 다룬다</li>
 <li><a href="https://arxiv.org/abs/2609.22747" target="_blank" rel="noopener">Beyond Raw Engagement: A Counterfactual Observability Framework for Recommender Systems at Netflix (arXiv 2609.22747)</a> — 2026-09-19, 논문(RecSys 2026 accepted). Counterfactual measurement 기반 observability 프레임워크다. 세 축(bias reduction/relativity/incrementality), single-stage와 cascading 지원, Row Curators A/B alignment R²=0.8212, label misattribution 자동 감지 케이스를 다룬다</li>
+<li><a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4" target="_blank" rel="noopener">Generative Recommendation at Netflix with Semantic IDs</a> — 2026-12-19, 블로그. LLM이 4토큰 Semantic ID를 생성하는 추천의 오프라인 실험이다. autoregressive와 MTP 비교, SID 없는 이전 모델과의 비교, 학습 효율 개선을 다룬다</li>
+<li><a href="https://arxiv.org/abs/2610.15864" target="_blank" rel="noopener">Personalized LLM Recommendation with Semantic IDs: Autoregressive Beam Search vs. Multi-Token Prediction (arXiv 2610.15864)</a> — 2026-10-11, 논문. 위 블로그의 원 논문이다. 이 저장소는 아직 본문을 읽지 않았다</li>
 </ul>
 <p class="totop"><a href="#toc">↑ 목차</a></p>
 
