@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-24 — feed-research</title>
+<meta name="description" content="In one line: X began varying For You ad volume by user activity tier. Heavy users now get only 86% of ad slots, and low-activity users see their first ad…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-24.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-24.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-24.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-24.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-24 — feed-research">
+<meta property="og:description" content="In one line: X began varying For You ad volume by user activity tier. Heavy users now get only 86% of ad slots, and low-activity users see their first ad…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-24.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-24.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-24">2026-12-24</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Thursday</li>
+<li><span class="meta-k">Reading time</span>8 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-24.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X began varying For You ad volume by user activity tier. Heavy users now get only 86% of ad slots, and low-activity users see their first ad pushed back behind 5 posts.</div>
+</div>
+<div class="prose">
+<h2 id="1-for-you-ad-volume-now-varies-by-user-activity-tier--x"><span class="num">1</span>For You ad volume now varies by user activity tier — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/7e15606a396122627075f34345461fa9090c8ac2" target="_blank" rel="noopener">xai-org/x-algorithm@7e15606</a> — GitHub, 2026-12-23, code. In this repository&#39;s numbering it is Gen4+84 (the number these notes assigned in sequence to xai-org/x-algorithm commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> X For You first decides ad slots among organic posts and then fills those slots with ads. The 2026-11-17 commit built a path that, for each user activity tier (eight tiers that split users by activity level and whether they author posts), removes some ad slots or changes the spacing and the position of the first ad, but it was off because the per-tier value lists were empty. The values are published through the cron mirror (a file that syncs the production feature switch defaults into the repo code every day). This commit fills those lists from the 2026-12-22 sync mirror, which turns the path on, and adds a new filter for licensed gambling accounts. The diff is about 65,000 lines, and most of it is a restructuring of the safety label store and VF (visibility filtering, a service that filters impressions by safety rules) code.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. Ad volume adjustment by activity tier is now on by default</span></p></div>
+<ul>
+<li>In the 2026-12-22 sync mirror, three per-tier ad setting lists changed from empty values to real values <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>home-mixer/params/param.rs:1307-1323</code></a>.<ul>
+<li>The list order is new, near_zero, very_light, light, medium_tweeter, medium_non_tweeter, heavy_non_tweeter, heavy_tweeter (<a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/ads/user_load.rs" target="_blank" rel="noopener"><code>ads/user_load.rs:278-289</code></a>).</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">AdsUserStateKeepPct           vec![100, 100, 100, 100, 100, 100, 86, 86]
+AdsUserStateSpacing           vec![0, 0, 0, 0, 0, 0, 3, 3]
+AdsUserStateFirstAdAfterPosts vec![0, 5, 5, 5, 5, 5, 0, 0]
+</code></pre></figure>
+<ul>
+<li>The path runs when the request is for You For and at least one of the three lists is non-empty, so it now runs by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/ads/user_load.rs" target="_blank" rel="noopener"><code>ads/user_load.rs:102-107</code></a>.<ul>
+<li>Premium and Premium+ subscribers and requests with no activity tier information are skipped (same file, lines 117-123 and 148-151).</li>
+</ul>
+</li>
+<li>The two heavy tiers keep only 86% of the planned ad slots and request a spacing of 3 between ads <span class="badge ok">verified</span> — same file.<ul>
+<li>For each slot, only slots whose hash value, made from the request id, is below 0.86 are kept. The same request therefore always gives the same result.</li>
+<li>The kept ratio is fixed to 50–100%, and the spacing is fixed to at least the minimum spacing.</li>
+</ul>
+</li>
+<li>The five tiers from near_zero through medium_non_tweeter push the first ad on the first page back behind 5 posts <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/ads/user_load.rs" target="_blank" rel="noopener"><code>ads/user_load.rs:263-268</code></a>.<ul>
+<li>It is not applied to requests for the next pages received by scrolling down.</li>
+<li>The new tier has all three values at their defaults, so it does not change.</li>
+</ul>
+</li>
+<li>This appears to be an experiment that adjusts ads to reduce the burden on ad density for highly active users and on the first impression for less active users <span class="badge est">inferred</span>. The only evidence is the placement of values, where only the heavy tiers lose slots and only the light tiers delay the first ad, and the experiment results are not public.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Posts from licensed gambling accounts are removed for viewers who opted out of gambling content</span></p></div>
+<ul>
+<li>The new filter removes, from the For You of viewers who set that they do not want to see gambling content, posts that gambling accounts they do not follow wrote or that are tied to them by repost, quote, or reply <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/filters/licensed_gambling_content_filter.rs" target="_blank" rel="noopener"><code>filters/licensed_gambling_content_filter.rs:30-62</code></a>.<ul>
+<li>The fields it checks are the author, the repost original author, the quote original author, and the upstream authors of the reply chain (<code>ancestor_users</code>).</li>
+<li>The viewer&#39;s setting arrives as the restricted content category <code>RestrictedContentCategory::LicensedGambling</code> (<a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/models/query.rs" target="_blank" rel="noopener"><code>models/query.rs:335-338</code></a>).</li>
+</ul>
+</li>
+<li>The mirror default is off, but a mirror comment states that production rules turn it on for viewers in Australia and the UK <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1973-1979</code></a>.<ul>
+<li>home-mixer (the service that gathers, filters, and orders candidates) separately reads a regulatory feature switch directory (<a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/main.rs" target="_blank" rel="noopener"><code>main.rs:227</code></a>). The country rules are in configuration outside this repo <span class="badge est">inferred</span>.</li>
+<li>The account list has 55 entries, and most are Australian betting companies such as sportsbet, bet365, TAB, Ladbrokes, and PointsBet (same file, lines 1980-2041).</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">// feature-switch rules: on for viewers in AU, GB
+param!(
+    LicensedGamblingForYouFilterEnabled,
+    bool,
+    &quot;licensed_gambling_for_you_filter_enabled&quot;,
+    false
+);
+</code></pre></figure>
+<ul>
+<li>The filter sits right after the author social graph filter, and the pre-scoring filters now number 23 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs" target="_blank" rel="noopener"><code>phoenix_candidate_pipeline.rs:482-506</code></a>.<ul>
+<li>Its role and its verdict that &quot;followed accounts are kept&quot; are the same as the Brazil election filter deleted on 2026-10-28.</li>
+</ul>
+</li>
+<li>The same list also filters push-to-home (notification-linked posts pinned at the very top) and follow recommendations <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/sources/push_to_home_source.rs" target="_blank" rel="noopener"><code>sources/push_to_home_source.rs:48-55</code></a>, <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/sources/who_to_follow_source.rs" target="_blank" rel="noopener"><code>sources/who_to_follow_source.rs:38-42</code></a>.<ul>
+<li>push-to-home removes a post if the tweet lookup or the follow lookup fails. If it cannot confirm, it does not emit the post.</li>
+</ul>
+</li>
+<li>To let this filter also catch posts that repost a reply, the code started filling <code>ancestor_users</code> with the parent and root authors of the reposted reply <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/candidate_hydrators/core_data_candidate_hydrator.rs" target="_blank" rel="noopener"><code>candidate_hydrators/core_data_candidate_hydrator.rs:220-252</code></a>.<ul>
+<li>Other filters that read this field may also be affected, but we did not check other uses <span class="badge est">inferred</span>.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The new-user minimum engagement filter (off by default) dropped the 30-minutes-after-return condition from its targets, and a cap on scoring sequence length (default 0, no cap) was introduced <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/filters/new_user_min_engagement_filter.rs" target="_blank" rel="noopener"><code>filters/new_user_min_engagement_filter.rs:155-158</code></a>.</li>
+<li>SID (semantic ID, a hierarchical code representing a post) dedup for the video carousel (off by default) widened from matching the first 3 levels to matching only the first level <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:1744-1748</code></a>.</li>
+<li>Recent search queries sent to the ranker grew from 16 to 32 and are limited to the last 10 days <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/query_hydrators/recent_search_queries_query_hydrator.rs" target="_blank" rel="noopener"><code>query_hydrators/recent_search_queries_query_hydrator.rs</code></a>.</li>
+<li>Six value model terms that attach only to in-network (followed-account) candidates were introduced with weight 0.0. They reuse existing action columns such as notification open <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/vm-ranker/params.rs" target="_blank" rel="noopener"><code>vm-ranker/params.rs:96-131</code></a>.</li>
+<li>A switch that also drops the share term for posts quoting a post that encourages sharing was introduced, off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:729-734</code></a>.</li>
+<li>A side effect that stores the continuous-value head outputs emitted at serving time in Redis per user was introduced, and it is off because the list of slots to record is empty <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/side_effects/served_post_head_outputs_cache_side_effect.rs" target="_blank" rel="noopener"><code>side_effects/served_post_head_outputs_cache_side_effect.rs</code></a>.</li>
+<li>An option to feed the entry post, reached when the viewer enters through an immersive view, as a history token was introduced in Phoenix (Grok-based Transformer ranking model) training code, off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/phoenix/xrex/models/entry_token.py" target="_blank" rel="noopener"><code>phoenix/xrex/models/entry_token.py</code></a>.</li>
+<li>An option to turn like into a multiplicative multiplier in the page RL reward was introduced, and it has no default, so the reward formula is unchanged <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/phoenix/xrex/models/page_rl.py" target="_blank" rel="noopener"><code>phoenix/xrex/models/page_rl.py</code></a>.</li>
+<li>The shadow traffic (replicated requests that only record scores) ratio for Experiment19Fou went from 0 to 0.3 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:97-110</code></a>.</li>
+<li>The safety-label-store service, which serves post safety labels, was released as a new directory. It looks up in order: in-process cache, twemcache, Manhattan <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/tree/7e15606a396122627075f34345461fa9090c8ac2/safety-label-store" target="_blank" rel="noopener"><code>safety-label-store/</code></a>.<ul>
+<li>VF first receives a label-presence bitmask, and only posts that have a rule needing detailed values receive the full labels.</li>
+</ul>
+</li>
+<li>Five SafetyLevels (bundles of per-surface verdict rules) for post detail, conversation, Explore NSFW recommendation, and search hydration were added to VF. The rule lists for For You&#39;s three levels are unchanged <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/visibility-filtering/rules/safety_level.rs" target="_blank" rel="noopener"><code>visibility-filtering/rules/safety_level.rs</code></a>.</li>
+<li>Grox (the LLM content annotation pipeline) expanded its hidden video overlay check from 1% to 100% <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/grox/flows/ptos/constants.py" target="_blank" rel="noopener"><code>grox/flows/ptos/constants.py:31</code></a>.</li>
+<li>The thread follower threshold for using the Gemma model dedicated to reply spam went down from 125,000 to 100,000 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/grox/flows/reply_spam/constants.py" target="_blank" rel="noopener"><code>grox/flows/reply_spam/constants.py:7</code></a>.</li>
+</ul>
+<blockquote>
+<p>&quot;Posts involving licensed gambling accounts the viewer does not follow, for viewers who have opted out of gambling content in enabled countries&quot;
+— <a href="https://github.com/xai-org/x-algorithm/blob/7e15606a396122627075f34345461fa9090c8ac2/README.md" target="_blank" rel="noopener">README.md</a>, 2026-12-23 commit</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> <code>## Summary</code>: changed the reference commit to 7e15606 and the number of pre-scoring filters to 23. <code>## Ads</code>: rewrote the paragraph on ad volume by activity tier on an &quot;on by default&quot; basis, added a table of per-tier values, and added one line to the section&#39;s change log. In the list of the <code>### 21 filters</code> section, added the NSFW non-consumer filter that was missing and the new gambling filter, added a gambling filter bullet, and fixed the minimum engagement filter&#39;s param list and target sentence. Fixed the values in the carousel SID dedup bullet and the recent search queries bullet. Added a safety-label-store bullet under the stage 3 (Storage) paragraph of the <code>## Safety</code> section. Added questions on the SafetyLevel count and the reply spam routing threshold to <code>## Open questions</code>. Added a user activity tier row to the <code>## Glossary</code> table, and one row each to the source sha table and the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> ⚠ Claim changed: since 2026-11-17, x.md has said &quot;the per-tier lists are empty, so ad volume is unchanged&quot;, but as of the 2026-12-22 sync, For You ad volume actually differs by user activity tier. The evidence is that the mirror values are filled and the condition for turning on is that &quot;the list is not empty&quot;. The gambling filter is the second case, after the Brazil election filter, of implementing a country-specific regulation as a filter at the front of ranking, in the same frame.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>The safety label store and VF restructuring in this commit — at about 60,000 lines, today we read only the For You policy changes and the summary. The country-specific NSFW removal rule for the search surface is also here. Deep dive needed.</li>
+<li>The commit that lowered the reply spam routing threshold from 150k to 125k — the notes missed this change, so we still cannot settle the current value in the x.md reply spam section.</li>
+<li>The commit that turns on the entry token and the in-network-only weight-0 terms — once on, scores for the immersive viewer and the Following feed will change.</li>
+<li>Whether the first ad position value 5 means &quot;after 5 posts&quot; or &quot;the 5th slot&quot; — we have not checked the slot calculation (5−1=4) against the ad insertion code.</li>
+<li>Candidates for new r/RedditEng posts &quot;An In-Depth Look at the Notifications Recommender System&quot; and &quot;LLM alignment for Safety&quot; — we re-checked only the titles with WebSearch at <a href="https://www.reddit.com/r/RedditEng/" target="_blank" rel="noopener">r/RedditEng</a>. We could not confirm the body text or the publication date.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-23.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-23</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-24.html" data-title="일일 리포트 2026-12-24"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
