@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2026-12-25 — feed-research</title>
+<meta name="description" content="In one line: X added a switch that re-scores the cached For You candidates of a user who tapped &quot;not interested&quot;. It is off by default, so current behavior…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2026-12-25.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2026-12-25.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2026-12-25.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2026-12-25.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2026-12-25 — feed-research">
+<meta property="og:description" content="In one line: X added a switch that re-scores the cached For You candidates of a user who tapped &quot;not interested&quot;. It is off by default, so current behavior…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2026-12-25.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2026-12-25.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2026-12-25">2026-12-25</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Friday</li>
+<li><span class="meta-k">Reading time</span>6 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2026-12-25.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>1</b></li><li class="chip">Radar entries: <b>0</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>X added a switch that re-scores the cached For You candidates of a user who tapped &quot;not interested&quot;. It is off by default, so current behavior is unchanged.</div>
+</div>
+<div class="prose">
+<h2 id="1-cached-candidates-can-now-be-re-scored-after-not-interested--x"><span class="num">1</span>Cached candidates can now be re-scored after &quot;not interested&quot; — X</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://github.com/xai-org/x-algorithm/commit/303c941ad2758d42e51c1224782d25782e9dcdb6" target="_blank" rel="noopener">xai-org/x-algorithm@303c941</a> — GitHub, 2026-12-24, code. In the numbering these notes use, this is Gen4+85 (numbers these notes assign in order to xai-org/x-algorithm commits after the Gen4 release on 2026-08-13).</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> home-mixer, the service that assembles X For You responses, keeps candidates it has scored once in Redis. If the cache holds 500 or more candidates, the next request does not look for new ones and uses the stored scores, also skipping scoring by Phoenix (a Grok-based ranking Transformer that predicts per-action engagement probabilities for each candidate). So even if a user has just tapped &quot;not interested&quot;, that signal does not enter the order of the following pages. This commit adds, switched off, a path that re-scores cached candidates only in that case.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. &quot;Not interested&quot; can now invalidate cached scores</span></p></div>
+<ul>
+<li><p>If the impression time of a post the user marked &quot;not interested&quot; is later than the last scoring time of the cached candidates, the stored scores are cleared and the candidates are scored again <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/query_hydrators/dont_like_rescore_query_hydrator.rs" target="_blank" rel="noopener"><code>dont_like_rescore_query_hydrator.rs</code></a>.</p>
+<ul>
+<li>The value compared is the time the post was shown, not the time the button was tapped. A &quot;not interested&quot; tapped later on a post shown before the scoring does not trigger re-scoring.</li>
+<li>The scoring time is the latest value of <code>last_scored_at_ms</code> among the cached candidates.</li>
+<li><code>weighted_score</code> is emptied for each candidate, and the cached critic result (<code>cached_critic_blob</code>) is also discarded.</li>
+</ul>
+</li>
+<li><p>Only &quot;not interested&quot; tapped on the Home timeline counts. One tapped on another surface does not trigger re-scoring <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/util/viewer_history.rs" target="_blank" rel="noopener"><code>util/viewer_history.rs:142</code></a>.</p>
+<ul>
+<li>It looks in the user behavior history fed to the ranker for a row where <code>ClientTweetNotInterestedIn</code> is on and the surface is <code>HomeTimelineRanking</code>.</li>
+</ul>
+</li>
+<li><p>The switch is off by default as of the 2026-12-23 sync <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:878-883</code></a>.</p>
+<figure class="highlight"><pre tabindex="0"><code class="language-rust" data-lang="rust">param!(
+    RescoreCachedPostsAfterDontLike,
+    bool,
+    &quot;rust_home_mixer_rescore_cached_posts_after_dont_like&quot;,
+    false
+);
+</code></pre></figure>
+</li>
+<li><p>Even when re-scoring is on, the candidate set stays as it was in the cache, and only the scores are computed anew <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/sources/phoenix_source.rs" target="_blank" rel="noopener"><code>sources/phoenix_source.rs:106-111</code></a>.</p>
+<ul>
+<li>The Phoenix candidate source is disabled when there are cached candidates. The Phoenix scorer, by contrast, is disabled only when cached scores are reused, so it runs again once re-scoring is decided (<a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/scorers/phoenix_scorer.rs" target="_blank" rel="noopener"><code>scorers/phoenix_scorer.rs:94-103</code></a>).</li>
+</ul>
+</li>
+<li><p>The existing switch that re-scores every request that uses the cache is also off by default <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:872-877</code></a>.</p>
+<ul>
+<li>This switch (<code>RescoreCachedPostsAlways</code>) is a broadening of one that applied only to manual refreshes (<a href="daily-2026-12-16.html">daily 2026-12-16</a>).</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Precision safety verdicts use reasoning from 128 likes</span></p></div>
+<ul>
+<li>For category classification in the precision (deluxe) safety verdict, the same model is called without reasoning if the post has fewer than 128 likes. Before this, reasoning was on regardless of the like count <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/grox/flows/ptos/task_safety_ptos_category.py" target="_blank" rel="noopener"><code>task_safety_ptos_category.py</code></a>.<ul>
+<li>This verdict is in the PtOS layer, which assigns policy violation categories inside grox (the Grok-based content annotation pipeline).</li>
+<li>The model on both paths is <code>GROK_4_1_FAST_HEDGEHOG_CRITICAL</code>. The threshold constant is <code>DELUXE_CATEGORY_REASONING_MIN_FAV = 128</code>.</li>
+<li>The split applies only when the task type is <code>SAFETY_PTOS_DELUXE</code>. Other precision tasks, such as special video or keyframes, still use reasoning.</li>
+</ul>
+</li>
+<li>The entry threshold for the special video, hidden overlay, and infrared adult video spam checks changed from a config value to a fixed 128 likes <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/grox/flows/ptos/constants.py" target="_blank" rel="noopener"><code>grox/flows/ptos/constants.py:25</code></a>.<ul>
+<li>The entry bar for these checks may have risen from 64 to 128 <span class="badge est">inferred</span>. The basis is that the code default of the config value read before was 64 (<a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/grox/config/config.py" target="_blank" rel="noopener"><code>config.py:130</code></a>), and could not confirm whether production settings had overridden this value.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>The thread follower threshold for using the dedicated reply spam Gemma model fell from 100,000 to 75,000. This follows the previous day&#39;s commit, in which 125,000 became 100,000 <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/grox/flows/reply_spam/constants.py" target="_blank" rel="noopener"><code>grox/flows/reply_spam/constants.py:7</code></a>.</li>
+<li>Two experiment clusters for shadow traffic (replicated requests that only record scores) now receive user history that includes Home exit actions <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/params/param.rs" target="_blank" rel="noopener"><code>params/param.rs:121-133</code></a>.<ul>
+<li>The two clusters are <code>Experiment24Fou</code> and <code>Experiment7Fou</code>.</li>
+</ul>
+</li>
+<li>The proto that requests user behavior history gained a field for client-measured per-video watch time, and home-mixer still sends an empty list <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/clients/user_action_aggregation_client.rs" target="_blank" rel="noopener"><code>clients/user_action_aggregation_client.rs</code></a>.</li>
+<li>The memory cache lifetime of per-author engagement aggregates rose from 60 seconds to 180 seconds, and the lookup timeout fell from 150ms to 80ms <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/candidate_hydrators/author_engagement_counts_hydrator.rs" target="_blank" rel="noopener"><code>author_engagement_counts_hydrator.rs</code></a>, <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/home-mixer/clients/author_engagement_counts_client.rs" target="_blank" rel="noopener"><code>author_engagement_counts_client.rs</code></a>.</li>
+<li>When downloading high-quality video, it now refetches from internal storage even on a CDN connection error. Before, it did so only on 5xx responses <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/grox/core/data_loaders/media_loader.py" target="_blank" rel="noopener"><code>media_loader.py</code></a>.</li>
+<li>The option that stops the grox server when a single task fails was removed. Its default was off <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/commit/303c941ad2758d42e51c1224782d25782e9dcdb6" target="_blank" rel="noopener">commit diff</a>.</li>
+<li>The VF (visibility filtering, the service that filters impressions by safety rules) client does not compress requests and receives only responses compressed <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/visibility-filtering-client/vf_client.rs" target="_blank" rel="noopener"><code>vf_client.rs</code></a>.</li>
+<li>The Phoenix training loader shares the client of the history URL embedding cache and adds a random delay of up to 2 seconds at startup <span class="badge ok">verified</span> — <a href="https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/phoenix/xrex/data/streaming/history_url_embedding.py" target="_blank" rel="noopener"><code>history_url_embedding.py</code></a>.</li>
+</ul>
+<div class="blk app"><p><span class="lbl">Canon update</span> <a href="x.html">services/x.md</a> Raised the reference commit of <code>## Summary</code> to 303c941. Added a bullet to item 6 of <code>## How to read the source</code> saying a re-scoring switch after &quot;not interested&quot; was introduced, off by default. In the Grox section, recorded the dedicated reply spam model&#39;s follower threshold of 75k and its change log, and recorded the current value in the same item of <code>## Open questions</code>. In the Grox → PtOS section, added bullets on the like threshold that turns reasoning on and the entry threshold for video checks. Added one row each to the source sha table and the change log summary table.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> This appears to be a design that spends the inference cost saved by caching again only when there is an explicit negative signal <span class="badge est">inferred</span>. The basis is that a separate switch narrowed to after &quot;not interested&quot; was built even though a switch that re-scores every cached request already exists. If turned on, the next page for a user who tapped &quot;not interested&quot; on Home re-sorts the same candidates using a history that includes that signal <span class="badge est">inferred</span>.</p></div>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>A commit that turns on the &quot;not interested&quot; re-scoring switch — if on, negative feedback enters the order of the next request right away.</li>
+<li>A commit that actually fills in and sends client-measured video watch time — it appears to be a path that puts watch signals into the ranker history before the server aggregates them, but the receiving code was not checked <span class="badge est">inferred</span>.</li>
+<li>The commit in which the dedicated reply spam model&#39;s follower threshold fell from 150k to 125k — the current value is settled, and only the date of this interval is missing.</li>
+<li>New r/RedditEng post candidates &quot;An In-Depth Look at the Notifications Recommender System&quot; and &quot;LLM alignment for Safety&quot; — confirmed only the titles via WebSearch on <a href="https://www.reddit.com/r/RedditEng/" target="_blank" rel="noopener">r/RedditEng</a>. Could not confirm the body or publication date.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-24.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-24</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2026-12-25.html" data-title="일일 리포트 2026-12-25"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
