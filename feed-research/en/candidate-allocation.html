@@ -46,12 +46,11 @@
 <h1 id="candidate-allocation--what-to-include-from-multiple-sources-and-how-many">Candidate allocation — what to include from multiple sources, and how many</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">Updated</span><time datetime="2026-10-19">2026-10-19</time></li>
+<li><span class="meta-k">Updated</span><time datetime="2026-12-26">2026-12-26</time></li>
 <li><span class="meta-k">Translated from</span><a href="../candidate-allocation.html" hreflang="ko">Korean</a></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">19</span></summary><ol><li><a href="#x-mixes-in-network-and-out-of-network-5050-is-wrong">&quot;X mixes in-network and out-of-network 50:50&quot; is wrong</a></li><li><a href="#allocation-structure-by-generation--x">Allocation structure by generation</a><ol><li><a href="#2026-rust-no-allocator-only-per-source-caps">2026 Rust: no allocator, only per-source caps</a></li><li><a href="#2025-scala-cap--interleave--priority-weave">2025 Scala: cap + interleave + priority weave</a></li><li><a href="#allocating-by-slot-rather-than-by-source">Allocating by &quot;slot&quot; rather than by source</a></li></ol></li><li><a href="#case-meta--numbers-exist-but-no-allocator">Case: Meta</a><ol><li><a href="#pass-0-candidate-counts-by-surface">pass 0 candidate counts by surface</a></li><li><a href="#the-two-sets-of-numbers-differ-in-nature--this-is-the-real-structural-difference">The two sets of numbers differ in nature</a></li><li><a href="#meta-side-allocation-mechanisms--mechanical-on-only-one-surface">Meta-side allocation mechanisms</a></li></ol></li><li><a href="#case-netflix--the-allocation-unit-is-the-row-not-the-source">Case: Netflix</a></li><li><a href="#ads-vs-organic--count-slots-or-pixel-distance">Ads vs. organic</a></li><li><a href="#what-generalizes-from-this-case">What generalizes from this case</a></li><li><a href="#who-uses-this">Who uses this</a></li><li><a href="#not-yet-verified">Not yet verified</a></li><li><a href="#sources">Sources</a><ol><li><a href="#public-source-code">Public source code</a></li><li><a href="#meta-transparency-center-primary-source-for-candidate-counts">Meta Transparency Center (primary source for candidate counts)</a></li><li><a href="#meta-blog-posts-and-patent">Meta blog posts and patent</a></li><li><a href="#netflix">Netflix</a></li></ol></li></ol></details></nav>
 <div class="prose">
-<p class="warn">⚠ The Korean original has changed since this translation (translated 2026-10-21). <a href="../candidate-allocation.html" hreflang="ko">Read the Korean original</a> for the latest version.</p>
 <p>Candidate allocation is the layer that decides, when there are 10 or 30 candidate generation sources each, &quot;how many to take from each source and how to mix them into the final list.&quot; There are three approaches, and <strong>X changed its approach as generations changed.</strong> The 2025 Scala generation used caps, weaving, and priority merge <span class="badge ok">verified</span>(<a href="#allocation-structure-by-generation--x">Allocation structure by generation</a>). The 2026 Rust generation has no allocator and uses score multipliers <span class="badge ok">verified</span>(<a href="#2026-rust-no-allocator-only-per-source-caps">2026 Rust</a>, <a href="#x-mixes-in-network-and-out-of-network-5050-is-wrong">50:50 section</a>).</p>
 <ol>
 <li><strong>Ratio allocation (ratio)</strong>: splits slots like &quot;30% from this source.&quot; The composition of the result is guaranteed.</li>
@@ -230,7 +229,7 @@
 <h2 id="case-meta--numbers-exist-but-no-allocator">Case: Meta — numbers exist but no allocator</h2>
 <p>Meta published in the opposite direction from X. It states per-stage candidate counts as numbers for each surface but does not publish the allocator that produces them, and the only surface where an allocation mechanism looks mechanical is Instagram <span class="badge est">inferred</span>(<a href="#meta-side-allocation-mechanisms--mechanical-on-only-one-surface">Meta-side allocation mechanisms</a>).</p>
 <h3 id="pass-0-candidate-counts-by-surface">pass 0 candidate counts by surface</h3>
-<p>Meta lists per-surface candidate counts in the AI system card (the ranking explanation document Meta publishes for each surface). The pass 0 (the stage that reduces candidates with a lightweight model) count differs by surface, so <strong>writing &quot;Meta&#39;s pass 0 is 500&quot; in one line is right for only one of nine rows.</strong></p>
+<p>Meta lists per-surface candidate counts in the AI system card (the ranking explanation document Meta publishes for each surface). The pass 0 (the stage that reduces candidates with a lightweight model) count differs by surface, so <strong>writing &quot;Meta&#39;s pass 0 is 500&quot; in one line is right for only two of nine rows.</strong></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table><colgroup><col><col><col class="w8"><col></colgroup>
 <thead>
 <tr>
@@ -254,8 +253,8 @@
 </tr>
 <tr>
 <td>Facebook Reels</td>
-<td>about <strong>10–100</strong></td>
-<td>(no figure)</td>
+<td><strong>no figure</strong> (<span class="nw">2026-12-16</span> version)</td>
+<td>—</td>
 <td>—</td>
 </tr>
 <tr>
@@ -266,9 +265,9 @@
 </tr>
 <tr>
 <td>Instagram Feed</td>
-<td>about <strong>700</strong></td>
+<td>about <strong>500</strong> (<span class="nw">2026-12-14</span> version)</td>
 <td>about <strong>500</strong></td>
-<td>1.4:1</td>
+<td>1:1</td>
 </tr>
 <tr>
 <td>Instagram Explore</td>
@@ -297,18 +296,18 @@
 </tbody></table></div>
 <p>Each figure is verbatim from the AI system card body <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/" target="_blank" rel="noopener">index</a> (2023 onward). Original quotes and surface context are in <a href="facebook.html">facebook.md</a>, <a href="instagram.html">instagram.md</a>, and <a href="threads.html">threads.md</a>.</p>
 <ul>
-<li><p><strong>Surfaces with the same name have different numbers.</strong> FB Feed does not shrink going from 500 to 500, whereas IG Feed shrinks from 700 to 500. Meta&#39;s documents describe a different funnel shape for each surface.</p>
+<li><p><strong>The two Feeds now have the same numbers.</strong> The IG Feed card changed from 700→500 in the 2026-06-29 version to 500→500 in the 2026-12-14 version, matching FB Feed <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-feed/" target="_blank" rel="noopener">ig-feed</a>. The 10–100 figure in the FB Reels card was dropped in the 2026-12-16 version <span class="badge obs">observed</span> 2026-12-26.</p>
 </li>
 <li><p><strong>Unconnected (Recommendations) cards have no figures on either FB or IG.</strong> However, the 2023 blog describing the same system says it narrows billions to thousands and then to a few hundred <span class="badge ok">verified</span> <a href="https://ai.meta.com/blog/ai-unconnected-content-recommendations-facebook-instagram/" target="_blank" rel="noopener">ai.meta.com, 2023</a>. <strong>Two of Meta&#39;s own documents describe it at different resolutions.</strong></p>
 <blockquote>
 <p>&quot;narrow <strong>billions</strong> of pieces of content down to <strong>thousands</strong> and then to <strong>a few hundred</strong>&quot;</p>
 </blockquote>
 </li>
-<li><p>The Threads card gives no per-stage figure at all. <span class="badge obs">observed</span> 2026-08-09 (1 instance in the ig-threads-feed card body)</p>
+<li><p>The Threads card gives no per-stage figure at all. <span class="badge obs">observed</span> 2026-12-26 (1 instance in the ig-threads-feed card body)</p>
 </li>
 </ul>
 <h3 id="the-two-sets-of-numbers-differ-in-nature--this-is-the-real-structural-difference">The two sets of numbers differ in nature — this is the real structural difference</h3>
-<p>The candidate counts of X and Meta differ starting from where they come from. X&#39;s numbers come from source code, and Meta&#39;s from system cards <span class="badge obs">observed</span>. In practice, Meta&#39;s numbers can be used for relative comparison (Explore 15:1 vs Feed 1.4:1) but not for reproduction. X&#39;s numbers are the opposite.</p>
+<p>The candidate counts of X and Meta differ starting from where they come from. X&#39;s numbers come from source code, and Meta&#39;s from system cards <span class="badge obs">observed</span>. In practice, Meta&#39;s numbers can be used for relative comparison (Explore 15:1 vs Feed 1:1) but not for reproduction. X&#39;s numbers are the opposite.</p>
 <ul>
 <li><strong>X&#39;s numbers come from source code.</strong> They are exact, one can cite the file and line number, and <strong>even the inconsistencies show</strong> (the 400 cut line behind the 500 cap seen above). <span class="badge ok">verified</span><ul>
 <li>Examples: <code>LightRankerMaxResultsParam</code> 500, <code>DefaultRequestedMaxResultsParam</code> 300, <code>ServerMaxResultsParam</code> 500, the home-mixer actual request value 400, <code>MinCachedTweetsParam</code> 30</li>
@@ -459,9 +458,9 @@
 <p>For X, all allocation logic is in the repo, and the values were outside the repo through Gen3 and have been in the repo&#39;s parameter mirror since the Gen4 release (2026-08-13) <span class="badge ok">verified</span>. Facebook and Instagram disclose candidate counts for several surfaces, and Threads discloses none <span class="badge obs">observed</span>. Netflix allocates rows, not items <span class="badge ok">verified</span>.</p>
 <ul>
 <li><strong>X</strong> — The 2025 Scala generation uses caps, weaving, and priority merging, and the 2026 Rust generation uses score multipliers with no allocator. All logic is in the repo; the values were outside the repo in 2025 Scala and Gen3, and have been in the repo&#39;s parameter mirror since the Gen4 release (<code>47c1bcd</code>) <span class="badge ok">verified</span> — <a href="x.html">x.md</a></li>
-<li><strong>Facebook</strong> — pass 0 is about 500 (Feed), 1,000→200 (Video), and 10–100 (Reels), and unconnected cards have no figures. <strong>There is no primary source for the per-source breakdown.</strong> The evidence on the ads side is a patent that uses pixel height as a common unit <span class="badge ok">verified</span> — <a href="facebook.html">facebook.md</a></li>
-<li><strong>Instagram</strong> — Feed is 700→500, Explore is 1,500→100 (15:1), and Reels Chaining is about 100. <strong>It is the only Meta surface where the allocation mechanism looks mechanical</strong> (tunable weights, <code>max_media_per_account</code>, seed round-robin, <code>H &gt;&gt; R &gt; F</code>). <span class="badge ok">verified</span> — <a href="instagram.html">instagram.md</a></li>
-<li><strong>Threads</strong> — <strong>There are no per-stage candidate counts at all.</strong> In the inventory definition, the card states only the asymmetry that follows are <em>all</em> and public content is <em>a portion</em> <span class="badge obs">observed</span> 2026-08-09 (1 ig-threads-feed card body), <a href="threads.html">threads.md</a></li>
+<li><strong>Facebook</strong> — pass 0 is about 500 (Feed) and 1,000→200 (Video), and unconnected cards and the Reels card (2026-12-16 version) have no figures. <strong>There is no primary source for the per-source breakdown.</strong> The evidence on the ads side is a patent that uses pixel height as a common unit <span class="badge ok">verified</span> — <a href="facebook.html">facebook.md</a></li>
+<li><strong>Instagram</strong> — Feed is 500→500 (2026-12-14 version), Explore is 1,500→100 (15:1), and Reels Chaining is about 100. <strong>It is the only Meta surface where the allocation mechanism looks mechanical</strong> (tunable weights, <code>max_media_per_account</code>, seed round-robin, <code>H &gt;&gt; R &gt; F</code>). <span class="badge ok">verified</span> — <a href="instagram.html">instagram.md</a></li>
+<li><strong>Threads</strong> — <strong>There are no per-stage candidate counts at all.</strong> In the inventory definition, the card states only the asymmetry that follows are <em>all</em> and public content is <em>a portion</em> <span class="badge obs">observed</span> 2026-12-26 (1 ig-threads-feed card body), <a href="threads.html">threads.md</a></li>
 <li><strong>Netflix</strong> — There is no item-level allocation (the whole catalog is scored), and the allocation unit is the row. It narrows tens of thousands of candidate rows to about 40 rows. It dropped templates (ratio allocation) in 2015 <span class="badge ok">verified</span> — <a href="netflix.html">netflix.md</a></li>
 <li><strong>Other services</strong> — Not yet investigated. <strong>They remain open questions.</strong></li>
 </ul>

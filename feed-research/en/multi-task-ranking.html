@@ -46,12 +46,11 @@
 <h1 id="multi-task-ranking--combining-several-engagement-probabilities-into-one-score">Multi-task ranking — combining several engagement probabilities into one score</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">Updated</span><time datetime="2026-12-06">2026-12-06</time></li>
+<li><span class="meta-k">Updated</span><time datetime="2026-12-26">2026-12-26</time></li>
 <li><span class="meta-k">Translated from</span><a href="../multi-task-ranking.html" hreflang="ko">Korean</a></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">22</span></summary><ol><li><a href="#why-this-structure">Why this structure</a></li><li><a href="#case-meta--the-combination-form-differs-by-surface">Case: Meta</a><ol><li><a href="#how-to-read-this">How to read this</a></li><li><a href="#the-opposite-of-x--whether-negatives-are-multiplied">The opposite of X</a></li><li><a href="#where-the-weights-come-from--the-real-divergence-between-companies">Where the weights come from</a></li><li><a href="#head-counts-1922-vs-10--two-numbers-that-must-not-be-compared">Head counts 19–22 vs ~10</a></li></ol></li><li><a href="#case-x--6-design-decisions">Case: X</a><ol><li><a href="#1-weights-are-not-in-the-code">1. Weights are not in the code</a></li><li><a href="#2-whether-negative-heads-go-into-the-multiplication">2. Whether negative heads go into the multiplication</a></li><li><a href="#3-the-head-list-differs-by-generation-and-several-versions-coexist-even-within-one-repo">3. The head list differs by generation, and several versions coexist even within one repo</a></li><li><a href="#4-the-weight-injection-path-may-be-per-request">4. The weight injection path may be per request</a></li><li><a href="#5-an-ineligible-head-is-replaced-by-bias-not-0">5. An ineligible head is replaced by bias, not 0</a></li><li><a href="#6-scores-keep-changing-after-the-weighted-sum">6. Scores keep changing after the weighted sum</a></li></ol></li><li><a href="#case-netflix--leaves-the-head--weight-frame-itself">Case: Netflix</a></li><li><a href="#what-generalizes-from-this-case">What generalizes from this case</a></li><li><a href="#who-uses-this">Who uses this</a></li><li><a href="#sources">Sources</a><ol><li><a href="#public-source-code">Public source code</a></li><li><a href="#meta-engineering-blog-primary-source-for-the-combination-formulas">Meta engineering blog (primary source for the combination formulas)</a></li><li><a href="#meta-papers">Meta papers</a></li><li><a href="#meta-transparency-center-primary-documents-for-regulatory-compliance">Meta Transparency Center (primary documents for regulatory compliance)</a></li><li><a href="#netflix">Netflix</a></li></ol></li></ol></details></nav>
 <div class="prose">
-<p class="warn">⚠ The Korean original has changed since this translation (translated 2026-12-06). <a href="../multi-task-ranking.html" hreflang="ko">Read the Korean original</a> for the latest version.</p>
 <p>Multi-task ranking is a structure in which the ranker does not predict &quot;will this user like this item&quot; as a single scalar. <strong>It predicts a separate probability for each kind of action, then combines them into one score</strong> and sorts by it. An output that produces one probability per action is called a head.</p>
 <pre tabindex="0"><code>score = Σ_k  w_k · P(action_k | user, item)
 </code></pre>
@@ -63,7 +62,7 @@
 <li>How to mix in negative actions</li>
 <li>Where to get the weights w_k</li>
 </ul>
-<p class="warn">⚠ Every claim in these notes that is based on the Meta system card (a regulatory-response document in which the Transparency Center publishes the list of prediction heads per surface) comes from a snapshot read on 2026-08-09. The number of prediction heads is a typical example. The full caveats are collected in the &quot;system card citation shelf life&quot; section of <a href="facebook.html">../services/facebook.md</a>.</p>
+<p class="warn">⚠ Claims in these notes that are based on the Meta system card (a regulatory-response document in which the Transparency Center publishes the list of prediction heads per surface) are snapshots, with a different version read for each card. The number of prediction heads is a typical example. The full caveats are collected in the &quot;system card citation shelf life&quot; section of <a href="facebook.html">../services/facebook.md</a>.</p>
 <h2 id="why-this-structure">Why this structure</h2>
 <p>Splitting heads per action and keeping separate weights lets you change the objective without a code deployment and also protects the training signal of sparse actions <span class="badge est">inferred</span>. The cost is that the weights become product policy directly.</p>
 <ul>
@@ -238,12 +237,22 @@
 <td>system card</td>
 </tr>
 <tr>
+<td>Facebook Reels card (<span class="nw">2026-12-16</span> version)</td>
+<td><strong>23</strong> (sum of three recommenders, duplicates included)</td>
+<td>system card</td>
+</tr>
+<tr>
 <td>Threads Feed card</td>
 <td><strong>10</strong></td>
 <td>system card</td>
 </tr>
 <tr>
-<td>Each Instagram card</td>
+<td>Instagram Feed / Feed Recommendations cards (<span class="nw">2026-12-14</span> version)</td>
+<td><strong>10 / 10</strong></td>
+<td>system card</td>
+</tr>
+<tr>
+<td>Other Instagram cards</td>
 <td><strong>Total count not settled</strong></td>
 <td>system card</td>
 </tr>
@@ -258,7 +267,7 @@
 <li>The Facebook Feed card lists 10 kinds. The same Transparency Center text separately states that hide/snooze/unsubscribe, report, and angry reaction predictions are used to lower distribution <span class="badge ok">verified</span> (same note).</li>
 </ul>
 </li>
-<li>For Instagram, there are 4 surfaces (Feed, Stories, Reels Chaining, Suggested Accounts) where the list extracted from the card does not match the count written on the card, so the total count could not be settled <span class="badge ok">verified</span> — <a href="instagram.html">instagram.md</a>.</li>
+<li>For Instagram, there are 3 surfaces (Stories, Reels Chaining, Suggested Accounts) where the list extracted from the card does not match the count written on the card, so the total count for those surfaces could not be settled <span class="badge ok">verified</span> — <a href="instagram.html">instagram.md</a>.</li>
 <li>It cannot be determined whether the Threads card lists all heads or only the &quot;significant predictions&quot; <span class="badge est">inferred</span> — <a href="threads.html">threads.md</a>.</li>
 <li>The X numbers are also not fixed to one value. Within the Gen3 repo they are 19/21/22, and in earlier generations 13/15/17 appear.</li>
 </ul>
@@ -267,7 +276,7 @@
 <ul>
 <li>Instagram published it explicitly as a term in the formula (<code>– W_see_less·P(see less)</code>) <span class="badge obs">observed</span> 2026-08-09.</li>
 <li>Facebook stated it only in body text <span class="badge obs">observed</span> 2026-08-09.</li>
-<li>The Threads card has no negative prediction head at all <span class="badge obs">observed</span> 2026-08-09 (1 ig-threads-feed card body).</li>
+<li>The Threads card has had a negative prediction head that groups block, mute, and report since the 2026-12-14 updated version <span class="badge ok">verified</span> — <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed</a>. The 2025-03-07 version did not have it <span class="badge obs">observed</span> 2026-08-09.</li>
 </ul>
 <p>X 2026 has 5 negative heads (not_interested/block/mute/report/not_dwelled) <span class="badge ok">verified</span>.</p>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
@@ -523,7 +532,7 @@ else combinedScoreSum + Epsilon
 <li>As of the 2026-10-20 paper, Feed late-stage weights the original prediction term and the increment beyond the baseline separately; the same operator was launched in Reels at two ranking stages and in Threads at late-stage, and Facebook is testing it <span class="badge ok">verified</span> — <a href="https://arxiv.org/abs/2610.27423" target="_blank" rel="noopener">arXiv 2610.27423</a>.</li>
 </ul>
 </li>
-<li><strong>Threads</strong>: It published 10 heads, but <strong>has 0 information on the combination method and weights, and 0 negative heads.</strong> This is the clearest evidence that the disclosure level differs by surface even within the same company <span class="badge ok">verified</span> — <a href="threads.html">threads.md</a>.</li>
+<li><strong>Threads</strong>: It published 10 heads, but <strong>has 0 information on the combination method and weights.</strong> The 2026-12-14 updated card has block/mute/report, author follow, and screenshot heads <span class="badge ok">verified</span> — <a href="threads.html">threads.md</a>.</li>
 <li><strong>Netflix</strong>: Not of the <code>Σ w·P</code> form. It combines a proxy reward <code>r=f(play, complete, thumb)</code> and delayed feedback prediction in a bandit. The north star is retention <span class="badge ok">verified</span> — <a href="netflix.html">netflix.md</a>.</li>
 <li><strong>Other services</strong>: Not yet investigated. YouTube&#39;s multi-gate MoE (mixture-of-experts, 2019 RecSys) and the Pinterest family are likely in the same category, but this repository has not yet confirmed them with a primary source. <strong>This is an open question.</strong></li>
 </ul>

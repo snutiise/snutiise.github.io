@@ -46,12 +46,11 @@
 <h1 id="feed-diversity--the-layer-that-deliberately-breaks-score-ordered-sorting">Feed diversity — the layer that deliberately breaks score-ordered sorting</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">Updated</span><time datetime="2026-11-11">2026-11-11</time></li>
+<li><span class="meta-k">Updated</span><time datetime="2026-12-26">2026-12-26</time></li>
 <li><span class="meta-k">Translated from</span><a href="../feed-diversity.html" hreflang="ko">Korean</a></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">20</span></summary><ol><li><a href="#case-x--uses-all-four">Case: X</a><ol><li><a href="#1-author-diversity-decay-2026">1. Author-diversity decay (2026)</a></li><li><a href="#2-mmr--2025-scala">2. MMR</a></li><li><a href="#3-dpp--2026-a-separate-service">3. DPP</a></li><li><a href="#4-dedup--in-practice-this-is-the-densest-part">4. Dedup</a></li><li><a href="#5-learned-slate-decoder--2026-10-training-code-only-released">5. Learned slate decoder</a></li></ol></li><li><a href="#case-meta--nothing-published-for-the-main-feeds">Case: Meta</a><ol><li><a href="#however-facebook-also-uses-diversity-as-a-ranking-feature">However, Facebook also uses diversity as a ranking feature</a></li><li><a href="#the-only-exception--the-multiplicative-penalty-in-instagram-notifications-2025">The only exception</a></li><li><a href="#retrieval-stage-diversity--instagrams-main-effort-may-be-here">Retrieval-stage diversity</a></li><li><a href="#debunk--instagram-blocks-3-consecutive-posts-from-the-same-account">Debunk</a></li></ol></li><li><a href="#case-netflix--the-unit-of-diversity-is-the-page-not-the-list">Case: Netflix</a></li><li><a href="#what-generalizes-from-this-case">What generalizes from this case</a></li><li><a href="#who-uses-this">Who uses this</a></li><li><a href="#not-yet-confirmed">Not yet confirmed</a></li><li><a href="#sources">Sources</a><ol><li><a href="#public-source-code">Public source code</a></li><li><a href="#meta-blog-posts">Meta blog posts</a></li><li><a href="#meta-transparency-center-primary-documents-for-regulatory-compliance">Meta Transparency Center (primary documents for regulatory compliance)</a></li><li><a href="#netflix">Netflix</a></li></ol></li></ol></details></nav>
 <div class="prose">
-<p class="warn">⚠ The Korean original has changed since this translation (translated 2026-11-11). <a href="../feed-diversity.html" hreflang="ko">Read the Korean original</a> for the latest version.</p>
 <p>Sorting only by ranker score produces runs of the same author, the same topic, and the same video. The diversity layer prevents such runs. There are five main approaches, and most services stack several of them.</p>
 <ol>
 <li><strong>Decay</strong>: multiply the score of the nth item with the same key (such as author) by <code>f(n) &lt; 1</code>. It is a purely pointwise approach that scores each item separately, and its computation cost is low.</li>
@@ -237,15 +236,15 @@ score = math.max(relevance - weight * penalty, 0.00001)
 </tr>
 <tr>
 <td>Threads</td>
-<td><strong>Not a single sentence.</strong> There is not even a statement at the level of <em>&quot;multiple video posts in a row&quot;</em></td>
-<td><span class="badge obs">observed</span> <span class="nw">2026-08-09</span> (body text of the <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed card</a>, 1 item)</td>
+<td><em>&quot;it spaces out posts from the same account so your feed shows a variety of people&quot;</em>. It means posts from the same account are spaced apart, and no spacing size is given</td>
+<td><span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed card</a>, updated <span class="nw">2026-12-14</span> version</td>
 </tr>
 </tbody></table></div>
 <p><strong>For algorithm names such as MMR/DPP, decay functions, thresholds N, and dedup rules, we found no primary source for any of them (no primary source found)</strong> <span class="badge est">inferred</span>.</p>
 <ul>
 <li>The corpus we examined is the 6 primary sources in the table above, 15 Transparency Center system cards, and the body text of engineering.fb.com, ai.meta.com, and about.instagram.com (accessed 2026-08-09).</li>
 <li>This result is not evidence that undisclosed material also lacks them.</li>
-<li>Author diversity alone is an exception. Explore gave &quot;same authors in a sequence&quot; as an example (see the table above).</li>
+<li>Author diversity alone is an exception. Explore gave &quot;same authors in a sequence&quot; as an example, and the Threads card says it spaces out posts from the same account (see the table above).</li>
 <li class="warn">⚠ The Instagram <strong>notification</strong> blog (2025) names &quot;maximal marginal relevance (MMR)&quot;. However, it concerns notifications rather than feeds, so the scope of the absence claim above is <strong>limited to feed surfaces</strong> <span class="badge ok">verified</span>.</li>
 </ul>
 <p>What can be known is only the <strong>position</strong> where diversity is applied. Diversity is applied in <strong>pass 2</strong>, a separate pass after pointwise scoring ends <span class="badge ok">verified</span> 2021. This is structurally the same position as X placing MMR and DPP in a post-selection stage <span class="badge est">inferred</span>.</p>
@@ -384,7 +383,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 </ul>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="who-uses-this">Who uses this</h2>
-<p>X has all four diversity approaches readable as source code <span class="badge ok">verified</span>. Threads, meanwhile, has no primary source at all for diversity and dedup <span class="badge obs">observed</span> 2026-08-09.</p>
+<p>X has all four diversity approaches readable as source code <span class="badge ok">verified</span>. Threads stated for the first time, in the card updated 2026-12-14, that it spaces out posts from the same account, but did not disclose the spacing or the method <span class="badge ok">verified</span>.</p>
 <ul>
 <li><strong>X</strong>: <strong>All four approaches are readable as source code.</strong> → <a href="x.html">x.md</a> <span class="badge ok">verified</span><ul>
 <li>2025: MMR, category penalty, 6 dedup filters</li>
@@ -396,7 +395,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 </ul>
 </li>
 <li><strong>Instagram</strong>: The feed has only wording at the level of <em>&quot;too many … in a row&quot;</em>. Retrieval has <code>diversify_by(round_robin)</code>. <strong>Only for notifications did it publish the full multiplicative penalty formula.</strong> → <a href="instagram.html">instagram.md</a> <span class="badge ok">verified</span></li>
-<li><strong>Threads</strong>: There is <strong>no primary source at all</strong> for diversity and dedup. → <a href="threads.html">threads.md</a> <span class="badge obs">observed</span> 2026-08-09 (body of the ig-threads-feed card and 2 Threads engineering blog posts)</li>
+<li><strong>Threads</strong>: A single sentence saying it spaces out posts from the same account is in the card updated 2026-12-14 <span class="badge ok">verified</span>. It was not in the version read on 2026-08-09 <span class="badge obs">observed</span> 2026-08-09. There is no primary source for dedup. → <a href="threads.html">threads.md</a></li>
 <li><strong>Netflix</strong>: Diversity is in the row selection stage (since 2015). It published the calibration formula (2018, deployment unconfirmed). It has a separate lever, artwork personalization, and dedup may in fact be looser. → <a href="netflix.html">netflix.md</a> <span class="badge ok">verified</span></li>
 <li><strong>Other services</strong>: Not yet investigated. <strong>This is an open question.</strong></li>
 </ul>
@@ -407,7 +406,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 <li><strong>Does the X ranker input have a feature in the family of &quot;recent impressions of the same content type&quot;?</strong> To write that there is none, the whole repo must be checked. The contrast with Facebook depends on this check.</li>
 <li><strong>The form of Meta&#39;s pass 2 diversity rule.</strong> We do not even know whether it is a hard slot constraint or a score penalty → <a href="facebook.html">facebook.md</a> open question 2.</li>
 <li><strong>Does the Instagram notification framework also apply to the feed?</strong> The post limits its wording to the notification surface.</li>
-<li><strong>Does a diversity or dedup layer actually exist on Threads?</strong> We cannot tell whether the absence means &quot;not published&quot; or &quot;does not exist.&quot;</li>
+<li><strong>What form does the Threads same-account spacing rule take?</strong> The card does not say whether it is a hard slot constraint or a score penalty, or how large the spacing is. We also cannot tell whether a dedup layer exists.</li>
 <li><strong>The form of Meta&#39;s listwise prediction and delivery frequency control.</strong> Only existence statements exist, with no mechanical wording.</li>
 <li><strong>Whether Netflix calibration is deployed.</strong> There is only the paper and no deployment claim.</li>
 <li><strong>Netflix&#39;s rule for allowing duplicates across rows.</strong> There is no primary source or direct observation yet.</li>
@@ -430,7 +429,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 </ul>
 <h3 id="meta-transparency-center-primary-documents-for-regulatory-compliance">Meta Transparency Center (primary documents for regulatory compliance)</h3>
 <ul>
-<li><a href="https://transparency.meta.com/features/explaining-ranking/fb-feed/" target="_blank" rel="noopener">fb-feed</a> · <a href="https://transparency.meta.com/features/explaining-ranking/ig-feed/" target="_blank" rel="noopener">ig-feed</a> · <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed</a> — AI system card. Evidence for the diversity wording and its absence.</li>
+<li><a href="https://transparency.meta.com/features/explaining-ranking/fb-feed/" target="_blank" rel="noopener">fb-feed</a> · <a href="https://transparency.meta.com/features/explaining-ranking/ig-feed/" target="_blank" rel="noopener">ig-feed</a> · <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed</a> — AI system card. Evidence for the diversity wording. ig-threads-feed is as of the updated 2026-12-14 version.</li>
 </ul>
 <h3 id="netflix">Netflix</h3>
 <ul>

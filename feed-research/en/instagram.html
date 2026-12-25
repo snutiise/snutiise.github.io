@@ -46,17 +46,16 @@
 <h1 id="instagram">Instagram</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">Updated</span><time datetime="2026-11-18">2026-11-18</time></li>
+<li><span class="meta-k">Updated</span><time datetime="2026-12-26">2026-12-26</time></li>
 <li><span class="meta-k">Translated from</span><a href="../instagram.html" hreflang="ko">Korean</a></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc toc-long"><summary>Contents<span class="toc-n">11</span></summary><ol><li><a href="#summary">Summary</a></li><li><a href="#feed-surfaces">Feed surfaces</a></li><li><a href="#candidate-generation-retrieval">Candidate generation (retrieval)</a><ol><li><a href="#candidate-counts-by-stage--larger-than-facebook-and-monotonically-decreasing">Candidate counts by stage</a></li><li><a href="#4-source-types-and-tunable-weights">4 source types and tunable weights</a></li><li><a href="#the-reason-for-choosing-two-tower-is-the-cache">The reason for choosing two-tower is the cache</a></li><li><a href="#retraining-cadence--hourly">Retraining cadence</a></li><li><a href="#retrieval-dsl--real-queries-are-published">retrieval DSL</a></li><li><a href="#igql--ig2vec--could-not-obtain-the-primary-original-text">IGQL / IG2Vec</a></li></ol></li><li><a href="#ranking">Ranking</a><ol><li><a href="#three-combination-forms--the-biggest-difference-from-facebook">Three combination forms</a></li><li><a href="#how-weights-are-set--facebook-uses-surveys-instagram-uses-optimization">How weights are set</a></li><li><a href="#feed-value-model--the-original-prediction-and-the-increment-are-weighted-separately">Feed value model</a></li><li><a href="#the-1st-stage-is-a-distillation-of-the-2nd-stage">The 1st stage is a distillation of the 2nd stage</a></li><li><a href="#prediction-heads--they-differ-by-surface-all-verified-verbatim">Prediction heads</a></li><li><a href="#actual-feature-names-excerpt-all-verified-verbatim">Actual feature names (excerpt, all verified verbatim)</a></li><li><a href="#mosseris-per-surface-signal-order--a-form-of-disclosure-facebook-does-not-have">Mosseri&#39;s per-surface signal order</a></li><li><a href="#ultra-long-user-history--dv365">Ultra-long user history</a></li><li><a href="#model-operating-scale--only-instagram-disclosed-it">Model operating scale</a></li><li><a href="#removal-of-follower-count-as-an-input">Removal of follower count as an input</a></li></ol></li><li><a href="#re-ranking-diversity-and-filters">Re-ranking, diversity, and filters</a><ol><li><a href="#blocking-3-in-a-row-from-the-same-account-is-wrong--myth-check">&quot;Blocking 3 in a row from the same account&quot; is wrong</a></li><li><a href="#policy-filters--two-layers-score-threshold-and-policy-document">Policy filters</a></li><li><a href="#originality--instagram-applied-it-earlier-and-more-strongly-than-facebook">Originality</a></li><li><a href="#teens--recommendation-eligibility-itself-is-restricted-by-age">Teens</a></li></ol></li><li><a href="#cold-start">Cold start</a><ol><li><a href="#new-users--a-disclosure-that-facebook-does-not-have-is-here">New users</a></li><li><a href="#new-content">New content</a></li></ol></li><li><a href="#feedback-signals">Feedback signals</a><ol><li><a href="#negatives-exist-as-prediction-heads--with-different-names-on-each-surface">Negatives exist as prediction heads</a></li><li><a href="#dm-share-send-is-a-prediction-head">DM share (send) is a prediction head</a></li><li><a href="#user-control--your-algorithm">User control</a></li></ol></li><li><a href="#regulation--ongoing-as-of-2026">Regulation</a></li><li><a href="#generalizations-from-this-service">Generalizations from this service</a></li><li><a href="#open-questions">Open questions</a></li><li><a href="#sources">Sources</a><ol><li><a href="#meta-official--engineering">Meta official</a></li><li><a href="#meta-official--productpolicy">Meta official</a></li><li><a href="#transparency-center-ai-system-card-primary-document-for-regulatory-response">Transparency Center (AI system card, primary document for regulatory response)</a></li><li><a href="#papers">Papers</a></li><li><a href="#regulator">Regulator</a></li><li><a href="#secondary-grade-downgrade-required">Secondary (grade downgrade required)</a></li></ol></li></ol></details></nav>
 <div class="prose">
-<p class="warn">⚠ The Korean original has changed since this translation (translated 2026-11-18). <a href="../instagram.html" hreflang="ko">Read the Korean original</a> for the latest version.</p>
 <p><strong>This file covers only where Instagram differs from Facebook.</strong> The common Meta ground is in <a href="facebook.html">facebook.md</a> and <code>topics/</code>. That includes the value model <code>Vijt = Σ wijtk·Yijtk</code>, the DLRM→GEM lineage, and the ads pixel-height patent. Dwell time normalization and MSI (meaningful social interactions) are also covered there. The DSA (EU Digital Services Act) filings are in the same place.</p>
-<p class="warn">⚠ Every claim in this file that relies on a system card is a snapshot read on 2026-08-09. A system card is the document Meta publishes on its Transparency Center for each surface to describe an AI system. The full caveat is written once, in the &quot;Validity period of system card quotes&quot; section of <a href="facebook.html">facebook.md</a>.</p>
+<p class="warn">⚠ Among the system card quotes in this file, Feed and Feed Recommendations come from the 2026-12-14 update (read 2026-12-26), and the remaining cards are snapshots read on 2026-08-09. A system card is the document Meta publishes on its Transparency Center for each surface to describe an AI system. The full caveat is written once, in the &quot;Validity period of system card quotes&quot; section of <a href="facebook.html">facebook.md</a>.</p>
 <p>Compared with Facebook, <strong>Instagram is published in far more detail.</strong> The only formula Facebook published is the 2021 linear combination. Instagram published <strong>3 different combination forms</strong> as formulas, each in a different post. The text also gives the actual queries of the retrieval DSL (a dedicated language for writing candidate-fetching queries), candidate counts per funnel stage, the retraining cadence, and the definition of the distillation label. Conversely, <strong>Instagram has nothing like Facebook&#39;s Widely Viewed Content Report</strong>, a measured disclosure of surface composition.</p>
 <h2 id="summary">Summary</h2>
-<p>Instagram documented Explore, Feed and Reels Chaining as separate AI systems, and as of the system cards read on 2026-08-09, the candidate counts per stage are 1500→100 for Explore, 700→500 for Feed, and ~100 for Reels Chaining <span class="badge ok">verified</span> (<a href="#candidate-counts-by-stage--larger-than-facebook-and-monotonically-decreasing">candidate counts by stage</a>). It disclosed a multiplicative form in 2020, an additive form in 2023, and a multiplicative penalty in 2025, each used for a different problem <span class="badge ok">verified</span> (<a href="#three-combination-forms--the-biggest-difference-from-facebook">three combination forms</a>). As of the 2026-10-20 paper, the Feed late-stage score is a sum that separately weights the original prediction and its increment over the viewer, item and request baselines, and this structure has run in production for almost 1 year <span class="badge ok">verified</span> (<a href="#feed-value-model--the-original-prediction-and-the-increment-are-weighted-separately">Feed value model</a>).</p>
+<p>Instagram documented Explore, Feed and Reels Chaining as separate AI systems, and as of the system cards, the candidate counts per stage are 1500→100 for Explore (2026-06-22 version), 500→500 for Feed (2026-12-14 version), and ~100 for Reels Chaining <span class="badge ok">verified</span> (<a href="#candidate-counts-by-stage--larger-than-facebook-and-monotonically-decreasing">candidate counts by stage</a>). It disclosed a multiplicative form in 2020, an additive form in 2023, and a multiplicative penalty in 2025, each used for a different problem <span class="badge ok">verified</span> (<a href="#three-combination-forms--the-biggest-difference-from-facebook">three combination forms</a>). As of the 2026-10-20 paper, the Feed late-stage score is a sum that separately weights the original prediction and its increment over the viewer, item and request baselines, and this structure has run in production for almost 1 year <span class="badge ok">verified</span> (<a href="#feed-value-model--the-original-prediction-and-the-increment-are-weighted-separately">Feed value model</a>).</p>
 <figure class="diagram" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 528" font-family="-apple-system, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif" role="img" aria-label="Instagram Feed and Explore pipeline diagram">
 <style>
 .db{fill:var(--card,#fff);stroke:var(--line,#d9d5cd);stroke-width:1}
@@ -79,7 +78,7 @@
 <text class="lane" x="660" y="26" text-anchor="middle">EXPLORE (unconnected)</text>
 
 <rect class="db" x="20" y="38" width="400" height="44" rx="10"/>
-<text class="t" x="220" y="57" text-anchor="middle">About 700 candidates (system card)</text>
+<text class="t" x="220" y="57" text-anchor="middle">About 500 from a lightweight model (system card 2026-12-14)</text>
 <text class="n" x="220" y="74" text-anchor="middle">Mixed connected + recommended inventory</text>
 <line class="a" x1="220" y1="82" x2="220" y2="106"/>
 
@@ -137,12 +136,12 @@
 <tbody><tr>
 <td>Feed</td>
 <td><code>ig-feed</code></td>
-<td><span class="nw">2026-06-29</span></td>
+<td><span class="nw">2026-12-14</span></td>
 </tr>
 <tr>
 <td>Feed Recommendations</td>
 <td><code>ig-feed-recommendations</code></td>
-<td><span class="nw">2026-06-29</span></td>
+<td><span class="nw">2026-12-14</span></td>
 </tr>
 <tr>
 <td>Explore</td>
@@ -172,7 +171,7 @@
 <tr>
 <td><strong>Threads Feed</strong></td>
 <td><code>ig-threads-feed</code></td>
-<td>Inside the Instagram group</td>
+<td><span class="nw">2026-12-14</span> (Inside the Instagram group)</td>
 </tr>
 </tbody></table></div>
 <ul>
@@ -193,9 +192,9 @@
 </ul>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="candidate-generation-retrieval">Candidate generation (retrieval)</h2>
-<p>As of the system cards, Explore fetches up to 1500 and passes the top 100 to the next stage, while Feed picks about 700 and scores about 500 for relevance <span class="badge ok">verified</span> (<a href="#candidate-counts-by-stage--larger-than-facebook-and-monotonically-decreasing">candidate counts by stage</a>). According to the 2023 Explore post, retrieval mixes four kinds of sources with tunable weights <span class="badge ok">verified</span> (<a href="#4-source-types-and-tunable-weights">source types</a>). The same post gives the ability to cache embeddings as its reason for choosing two-tower (a model that computes the user-side and item-side embeddings separately) <span class="badge ok">verified</span> (<a href="#the-reason-for-choosing-two-tower-is-the-cache">two-tower</a>). The 2020 post also publishes an actual query written in the retrieval DSL <span class="badge ok">verified</span> (<a href="#retrieval-dsl--real-queries-are-published">retrieval DSL</a>).</p>
+<p>As of the system cards, Explore fetches up to 1500 and passes the top 100 to the next stage, while, as of the 2026-12-14 update, Feed picks about 500 and scores about 500 for relevance <span class="badge ok">verified</span> (<a href="#candidate-counts-by-stage--larger-than-facebook-and-monotonically-decreasing">candidate counts by stage</a>). According to the 2023 Explore post, retrieval mixes four kinds of sources with tunable weights <span class="badge ok">verified</span> (<a href="#4-source-types-and-tunable-weights">source types</a>). The same post gives the ability to cache embeddings as its reason for choosing two-tower (a model that computes the user-side and item-side embeddings separately) <span class="badge ok">verified</span> (<a href="#the-reason-for-choosing-two-tower-is-the-cache">two-tower</a>). The 2020 post also publishes an actual query written in the retrieval DSL <span class="badge ok">verified</span> (<a href="#retrieval-dsl--real-queries-are-published">retrieval DSL</a>).</p>
 <h3 id="candidate-counts-by-stage--larger-than-facebook-and-monotonically-decreasing">Candidate counts by stage — larger than Facebook, and monotonically decreasing</h3>
-<p>According to the system card, Explore fetches up to 1500 and passes the top 100 to the next stage <span class="badge ok">verified</span>. Feed picks about 700 with a lightweight model and then scores about 500 for relevance, and Reels Chaining picks about 100 and scores about 100 <span class="badge ok">verified</span>. The wording in the table below is quoted verbatim from each system card.</p>
+<p>According to the system card, Explore fetches up to 1500 and passes the top 100 to the next stage <span class="badge ok">verified</span>. As of the 2026-12-14 update, Feed picks about 500 with a lightweight model and scores about 500 for relevance, and Reels Chaining picks about 100 and scores about 100 <span class="badge ok">verified</span>. The wording in the table below is quoted verbatim from each system card.</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
 <tr>
@@ -213,7 +212,7 @@
 </tr>
 <tr>
 <td><strong>IG Feed</strong></td>
-<td><em>&quot;A lightweight model is run to select approximately 700 of the most relevant posts.&quot;</em></td>
+<td><em>&quot;A lightweight model is run to select approximately 500 of the most relevant posts.&quot;</em></td>
 <td>—</td>
 <td><em>&quot;calculates a relevance score for about 500 posts&quot;</em></td>
 </tr>
@@ -231,9 +230,9 @@
 </tr>
 </tbody></table></div>
 <ul>
-<li class="warn"><strong>⚠ IG Feed is 700 → 500, but FB Feed is 500 → 500</strong> (see facebook.md).<ul>
-<li>For the same-named surface at the same company, the candidate count at pass 0 (the stage that narrows candidates with a lightweight model) differs.</li>
-<li><strong>FB Feed (500→500) and IG Reels Chaining (~100→~100) do not shrink.</strong></li>
+<li class="warn"><strong>⚠ The lightweight-model candidate count for IG Feed is about 500 in the 2026-12-14 version</strong> <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-feed/" target="_blank" rel="noopener">ig-feed</a>. The 2026-06-29 version stated about 700, and 700 does not appear in the current version <span class="badge obs">observed</span> 2026-12-26.<ul>
+<li>The counts for pass 0 (the stage that narrows candidates with a lightweight model) and for scoring are now the same as on the FB Feed card (see facebook.md). The card does not show whether Meta reduced the actual candidate count or aligned the wording.</li>
+<li><strong>By the card figures, the two Feeds (500→500) and IG Reels Chaining (~100→~100) do not shrink.</strong> &quot;Monotonically decreasing&quot; in this section&#39;s title applies only to Explore.</li>
 <li>The observation in facebook.md that Meta documents describe each surface at a different resolution repeats on Instagram.</li>
 </ul>
 </li>
@@ -434,9 +433,9 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 </ul>
 <h3 id="prediction-heads--they-differ-by-surface-all-verified-verbatim">Prediction heads — they differ by surface (all <span class="badge ok">verified</span>, verbatim)</h3>
 <p>Instagram uses different prediction heads on each surface <span class="badge ok">verified</span>. For example, Feed has heads dedicated to the first post, Reels Chaining has an audio reuse head, and Stories has a head that predicts whether the author is family or a close friend <span class="badge ok">verified</span>.</p>
-<p class="warn"><strong>⚠ We could not settle the total count.</strong> For Feed, Stories, Reels Chaining, and Suggested Accounts, the list extracted from the card and the count the card states do not match. So the list below should be read only as a <strong>list of confirmed items</strong>, and should not be compared directly with Facebook Feed&#39;s 10.</p>
+<p class="warn"><strong>⚠ We confirmed 10 heads each for Feed and Feed Recommendations in the 2026-12-14 version</strong> <span class="badge ok">verified</span>. For Stories, Reels Chaining and Suggested Accounts, the list extracted on 2026-08-09 did not match the count the card states, so we could not settle the total count, and the list below should be read only as confirmed items.</p>
 <ul>
-<li><strong>IG Feed</strong> (<code>ig-feed</code>, 2026-06-29) <span class="badge ok">verified</span>: carousel completion / <em>&quot;How likely you are to enjoy this post&quot;</em> / skip / <strong>dwell time on the author&#39;s profile</strong> / <strong>share via DM</strong> / dwell time on the post / <strong>first-post skip</strong> / <strong>first-post dwell over 10 seconds</strong> / <strong>turn video sound on</strong> / <em>&quot;How likely the first post you see is to keep you spending time in your Feed during this session&quot;</em><ul>
+<li><strong>IG Feed</strong> (<code>ig-feed</code>, 2026-12-14) <span class="badge ok">verified</span>: carousel completion / <em>&quot;How likely you are to enjoy this post&quot;</em> / skip / <strong>dwell time on the author&#39;s profile</strong> / <strong>share via DM</strong> / dwell time on the post / <strong>first-post skip</strong> / <strong>first-post dwell over 10 seconds</strong> / <strong>turn video sound on</strong> / <em>&quot;How likely the first post you see is to keep you spending time in your Feed during this session&quot;</em><ul>
 <li><strong>There are 3 heads dedicated to the first post</strong> (skip / 10 seconds / session retention). This means slot 1 of the slate (the set of posts shown at once) is treated as a separate optimization problem <span class="badge est">inferred</span>. Facebook cards have no such position-specific heads, and position appears only as a feature.</li>
 <li><strong>&quot;Session continuation&quot; is a prediction target.</strong> It is a head that directly predicts session length rather than single-item engagement.</li>
 </ul>
@@ -453,7 +452,13 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 <li>Facebook cards have &quot;strong intent to interact with a connection&quot;, but that is a behavior prediction, while this head is <strong>a prediction of the relationship itself</strong>.</li>
 </ul>
 </li>
-<li><strong>IG Feed Recommendations</strong> (<code>ig-feed-recommendations</code>, 2026-06-29) <span class="badge ok">verified</span>: <em>&quot;How informative a post is&quot;</em> / &#39;Interested&#39; click / <strong>Reels dwell time after clicking a reel in the home feed</strong> / <strong>feed scroll duration after viewing the top post</strong> / scroll to next post / author profile click / comment click / first-post skip / reel full-screen click / audio on<ul>
+<li><strong>IG Feed Recommendations</strong> (<code>ig-feed-recommendations</code>, 2026-12-14) <span class="badge ok">verified</span>: <strong>follow the creator after watching a reel</strong> / &#39;Interested&#39; click / <strong>Reels dwell time after clicking a reel in home feed</strong> / <strong>duration of continued feed scrolling after viewing the top post</strong> / <strong>exit from the reel viewer</strong> / author profile click / comment click / first-post skip / reel fullscreen click / reel like<ul>
+<li>The follow head has only one signal attached, and the card says it is a value produced by an LLM assessing the post&#39;s content quality <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-feed-recommendations/" target="_blank" rel="noopener">ig-feed-recommendations</a>.<blockquote>
+<p>&quot;This signal is purely generated by LLM to assess the post’s content quality&quot;</p>
+</blockquote>
+</li>
+<li>This is a first-party statement that LLM annotations enter the inputs of Meta&#39;s organic feed ranking. The card does not give the model name or when the value is computed. The comparison with other services is in <a href="llm-in-recsys.html">llm-in-recsys.md</a>.</li>
+<li>The &quot;How informative a post is&quot; head that was in the 2026-06-29 version is not in the current version <span class="badge obs">observed</span> 2026-12-26.</li>
 <li>The card&#39;s <code>How long will the user spend in reels after clicking into a reels post in home feed</code> head <strong>predicts dwell time after moving to another surface.</strong> It is direct evidence that Feed ranking puts Reels consumption into its objective function.</li>
 </ul>
 </li>
@@ -705,7 +710,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 </tr>
 <tr>
 <td>Feed Recommendations</td>
-<td><em>&quot;How likely you are to skip over the first post in feed&quot;</em></td>
+<td><em>&quot;How likely you are to skip over the first post in feed&quot;</em>, <em>&quot;How likely you are to exit reels viewer&quot;</em></td>
 </tr>
 </tbody></table></div>
 <ul>
@@ -815,7 +820,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 </ul>
 </li>
 <li><strong>Why is there no <code>ig-reels</code> card?</strong> Meta did not disclose why no system card exists that covers the whole Reels tab.</li>
-<li><strong>Exactly how many prediction heads does each card have?</strong> On some surfaces the extraction result disagrees with the count stated on the card (Feed, Stories, Reels Chaining, Suggested Accounts). A recheck is needed.</li>
+<li><strong>Exactly how many prediction heads do the Stories, Reels Chaining and Suggested Accounts cards have?</strong> The list extracted on 2026-08-09 did not match the count stated on the card. We confirmed 10 heads each for Feed and Feed Recommendations in the 2026-12-14 version <span class="badge ok">verified</span>.</li>
 <li><strong>Where is the primary source for the 2019 post &quot;Powered by AI: Instagram&#39;s Explore recommender system&quot;?</strong> ai.meta.com returned 500 and the Medium mirror timed out, so we could not access it. Primary evidence for the names IGQL and IG2Vec is missing.</li>
 <li><strong>What is the primary source for the &quot;10 reposts within 30 days&quot; threshold?</strong></li>
 <li><strong>Where is the primary text URL for Mosseri&#39;s &quot;3 signals&quot; statement in 2025-01?</strong></li>
@@ -824,6 +829,7 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 <li><strong>What is the topic generation model of Your Algorithm, and what exactly does the 79.6% same-day responsiveness in the CLEAR paper count?</strong> The structure of the interest layer was resolved by the CLEAR paper (2026-11-14).</li>
 <li><strong>Are the models for the three surfaces Feed, Explore and Reels being unified?</strong> Zuckerberg&#39;s &quot;three giant transformers&quot; statement is at the app level (FB/IG/ads), not at the level of surfaces within Instagram. The evidence is in facebook.md.</li>
 <li><strong>How will actual ranking change after the EC preliminary finding (2026-07-10)?</strong></li>
+<li><strong>Which model computes the LLM quality signal in Feed recommendations, and when?</strong> The 2026-12-14 version of the card says only that an LLM generates it. We cannot tell whether it also feeds heads other than follow prediction.</li>
 </ol>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="sources">Sources</h2>
@@ -848,9 +854,9 @@ p_i(c) = max_{h ∈ H} sim_i(c, h)
 <ul>
 <li><a href="https://transparency.meta.com/features/explaining-ranking/" target="_blank" rel="noopener">Index</a> — 10 Instagram cards</li>
 <li>Cards opened and the last-updated date of each card:<ul>
-<li><a href="https://transparency.meta.com/features/explaining-ranking/ig-feed/" target="_blank" rel="noopener">ig-feed</a> (2026-06-29)</li>
+<li><a href="https://transparency.meta.com/features/explaining-ranking/ig-feed/" target="_blank" rel="noopener">ig-feed</a> (2026-12-14 update, read 2026-12-26)</li>
 <li><a href="https://transparency.meta.com/features/explaining-ranking/ig-explore/" target="_blank" rel="noopener">ig-explore</a> (2026-06-22)</li>
-<li><a href="https://transparency.meta.com/features/explaining-ranking/ig-feed-recommendations/" target="_blank" rel="noopener">ig-feed-recommendations</a> (2026-06-29)</li>
+<li><a href="https://transparency.meta.com/features/explaining-ranking/ig-feed-recommendations/" target="_blank" rel="noopener">ig-feed-recommendations</a> (2026-12-14 update, read 2026-12-26)</li>
 <li><a href="https://transparency.meta.com/features/explaining-ranking/ig-reels-chaining/" target="_blank" rel="noopener">ig-reels-chaining</a> (2025-11-11)</li>
 <li><a href="https://transparency.meta.com/features/explaining-ranking/ig-stories/" target="_blank" rel="noopener">ig-stories</a> (2025-09-18)</li>
 <li><a href="https://transparency.meta.com/features/explaining-ranking/ig-suggested-accounts/" target="_blank" rel="noopener">ig-suggested-accounts</a> (2025-03-07)</li>

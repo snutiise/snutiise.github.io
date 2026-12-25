@@ -46,12 +46,11 @@
 <h1 id="threads">Threads</h1>
 </header>
 <ul class="meta">
-<li><span class="meta-k">Updated</span><time datetime="2026-10-22">2026-10-22</time></li>
+<li><span class="meta-k">Updated</span><time datetime="2026-12-26">2026-12-26</time></li>
 <li><span class="meta-k">Translated from</span><a href="../threads.html" hreflang="ko">Korean</a></li>
 </ul>
 <nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc toc-long"><summary>Contents<span class="toc-n">11</span></summary><ol><li><a href="#summary">Summary</a></li><li><a href="#feed-surfaces">Feed surfaces</a><ol><li><a href="#the-fediverse-is-not-mixed-into-the-ranking-corpus">The fediverse is not mixed into the ranking corpus</a></li><li><a href="#scale">Scale</a></li></ol></li><li><a href="#candidate-generation-retrieval">Candidate generation (retrieval)</a><ol><li><a href="#cross-app-distribution-exists-in-the-opposite-direction">Cross-app distribution exists in the opposite direction</a></li></ol></li><li><a href="#ranking">Ranking</a><ol><li><a href="#10-prediction-heads-verbatim-in-card-order">10 prediction heads (verbatim, in card order)</a></li><li><a href="#50-signals--all-in-the-text-post-app-namespace">50 signals</a></li><li><a href="#actual-feature-sentences-all-verified-card-verbatim">Actual feature sentences (all verified, card verbatim)</a></li><li><a href="#online-results--quarterly-increments-are-disclosed">Online results</a></li></ol></li><li><a href="#re-ranking-diversity-and-filters">Re-ranking, diversity, and filters</a><ol><li><a href="#political-content--full-dated-record-of-removing-a-filter-layer-entirely">Political content</a></li><li><a href="#ads">Ads</a></li></ol></li><li><a href="#cold-start">Cold start</a><ol><li><a href="#new-users--threads-switched-off-the-instagram-graph-import-itself-2024-11-13">New users</a></li><li><a href="#2024-11-21--follow-weight-increased-8-days-later">2024-11-21</a></li><li><a href="#new-content">New content</a></li></ol></li><li><a href="#feedback-signals">Feedback signals</a><ol><li><a href="#what-counts-as-positive-derived-backward-from-the-prediction-heads">What counts as positive (derived backward from the prediction heads)</a></li><li><a href="#negative-signals-exist-only-as-controls-not-as-predictions">Negative signals exist only as controls, not as predictions</a></li><li><a href="#dear-algo--your-algo--instructing-the-ranker-in-natural-language">Dear Algo / Your Algo</a></li></ol></li><li><a href="#external-observability--api-and-regulation">External observability</a><ol><li><a href="#the-api-has-no-feed-reading-endpoint">The API has no feed-reading endpoint</a></li><li><a href="#eu-dsa--not-a-vlop">EU DSA</a></li><li><a href="#eu-release-delayed-by-5-months">EU release delayed by 5 months</a></li></ol></li><li><a href="#infrastructure--instagram-reuse">Infrastructure</a></li><li><a href="#open-questions">Open questions</a></li><li><a href="#sources">Sources</a><ol><li><a href="#mosseri-posts-first-party-announcements-on-the-product">Mosseri posts (first-party announcements on the product)</a></li><li><a href="#meta-transparency-center-primary-documents-for-regulatory-compliance">Meta Transparency Center (primary documents for regulatory compliance)</a></li><li><a href="#meta-engineering-blog">Meta engineering blog</a></li><li><a href="#papers">Papers</a></li><li><a href="#meta-newsroom">Meta newsroom</a></li><li><a href="#developer-documentation">Developer documentation</a></li><li><a href="#regulation">Regulation</a></li><li><a href="#ir-ranking-performance-figures">IR (ranking performance figures)</a></li><li><a href="#secondary-grade-downgrade-required">Secondary (grade downgrade required)</a></li></ol></li></ol></details></nav>
 <div class="prose">
-<p class="warn">⚠ The Korean original has changed since this translation (translated 2026-10-23). <a href="../threads.html" hreflang="ko">Read the Korean original</a> for the latest version.</p>
 <p>Threads differs from Facebook and X in the kind of material available. The engineering blog has <strong>no</strong> post on ranking, and there is no public code and no API that reads the feed. Instead, <strong>the product lead (Adam Mosseri) posts ranking changes with dates directly inside the product.</strong></p>
 <p>As a result, almost nothing is known about &quot;what is computed and how,&quot; while &quot;when something changed&quot; is known more precisely than for any other feed. This note centers on the timeline.</p>
 <p>The shared Meta structure is in <a href="facebook.html">facebook.md</a>. This note does not repeat it and covers only <strong>what is unique to Threads</strong>. The shared structure handed off to facebook.md is as follows:</p>
@@ -62,15 +61,9 @@
 <li>dwell time (time spent on a post) normalization</li>
 <li>DSA (EU Digital Services Act) compliance structure</li>
 </ul>
-<p class="warn">⚠ Every claim in this file based on the system card (the regulatory document in which the Meta Transparency Center explains ranking per surface) comes from a snapshot viewed on 2026-08-09. The full caveat appears only once, in the &quot;Validity period of system card quotes&quot; section of <a href="facebook.html">facebook.md</a>.</p>
+<p class="warn">⚠ Claims in this file based on the system card (the regulatory document in which the Meta Transparency Center explains ranking per surface) come from the 2026-12-14 update, read on 2026-12-26. The version read before that was the 2025-03-07 update (viewed 2026-08-09). The full caveat appears only once, in the &quot;Validity period of system card quotes&quot; section of <a href="facebook.html">facebook.md</a>.</p>
 <h2 id="summary">Summary</h2>
-<p>Threads is an app built in 5 months on Instagram infrastructure <span class="badge ok">verified</span> (<a href="#infrastructure--instagram-reuse">infrastructure section</a>). Yet its ranking moved, date by date, in the opposite direction: <strong>away from Instagram</strong>. There are three pieces of evidence:</p>
-<ul>
-<li>On 2024-11-13, it removed the onboarding graph import <span class="badge ok">verified</span> (<a href="#new-users--threads-switched-off-the-instagram-graph-import-itself-2024-11-13">new users section</a>).</li>
-<li>On 2024-11-21, it raised the weight on follows <span class="badge ok">verified</span> (<a href="#2024-11-21--follow-weight-increased-8-days-later">follow weight section</a>).</li>
-<li>All 50 signals listed in the system card belong to the <code>Text Post App</code> namespace <span class="badge obs">observed</span> 2026-08-09 (<a href="#50-signals--all-in-the-text-post-app-namespace">signal namespace section</a>).</li>
-</ul>
-<p><strong>Infrastructure is shared and ranking signals are separate</strong> <span class="badge est">inferred</span> (<a href="#infrastructure--instagram-reuse">infrastructure section</a>).</p>
+<p>Threads is an app built on Instagram infrastructure, but in 2024-11 its ranking moved away from Instagram by removing the onboarding graph import and raising the share of follows <span class="badge ok">verified</span> (<a href="#infrastructure--instagram-reuse">infrastructure section</a>, <a href="#new-users--threads-switched-off-the-instagram-graph-import-itself-2024-11-13">new users section</a>, <a href="#2024-11-21--follow-weight-increased-8-days-later">follow share section</a>). As of the 2026-12-14 system card update, there are 10 prediction heads, including heads that predict block, mute, report and following the author <span class="badge ok">verified</span> (<a href="#10-prediction-heads-verbatim-in-card-order">prediction heads section</a>). The same card says posts predicted to be low quality are ranked lower and posts from the same account are spaced out <span class="badge ok">verified</span> (<a href="#re-ranking-diversity-and-filters">re-ranking section</a>).</p>
 <figure class="diagram" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 552" font-family="-apple-system, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif" role="img" aria-label="Threads For You pipeline diagram (disclosure scope shown)">
 <style>
 .db{fill:var(--card,#fff);stroke:var(--line,#d9d5cd);stroke-width:1}
@@ -95,13 +88,13 @@
 
 <rect class="bd" x="20" y="98" width="840" height="46" rx="10"/>
 <text class="t" x="440" y="117" text-anchor="middle" fill="var(--muted,#6b6b6b)">Candidate generation stage — approach and figures all undisclosed</text>
-<text class="s" x="440" y="135" text-anchor="middle">The card has no per-stage candidate count (unique among Meta's 9 surfaces)</text>
+<text class="s" x="440" y="135" text-anchor="middle">The card has no per-stage candidate count at all (2026-12-14 version)</text>
 <line class="a" x1="440" y1="144" x2="440" y2="168"/>
 
 <rect class="hl" x="20" y="170" width="840" height="84" rx="10"/>
-<text class="t" x="440" y="194" text-anchor="middle">Ranking — 10 prediction heads · 0 negative heads</text>
-<text class="s" x="440" y="214" text-anchor="middle">All 50 signals in the "Text Post App" namespace — "Instagram" appears 0 times in the document</text>
-<text class="s" x="440" y="234" text-anchor="middle">Infrastructure reused but ranking signals fully separate · 0 information on combination formula and weights</text>
+<text class="t" x="440" y="194" text-anchor="middle">Ranking — 10 prediction heads · includes block, mute, report predictions</text>
+<text class="s" x="440" y="214" text-anchor="middle">50 signals — "Instagram" 0 times in signal sentences · formula and weights undisclosed</text>
+<text class="s" x="440" y="234" text-anchor="middle">Predicted low-quality posts rank lower; same-account posts are spaced apart (gap undisclosed)</text>
 <line class="a" x1="440" y1="254" x2="440" y2="278"/>
 
 <rect class="db" x="20" y="280" width="840" height="42" rx="10"/>
@@ -171,8 +164,8 @@
 </tr>
 </tbody></table></div>
 <ul>
-<li>Choosing Following shows only content from followed accounts in reverse chronological order, with no recommended content <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed system card</a>, updated 2025-03-07.<blockquote>
-<p><em>&quot;You can click the Threads logo on your home screen and then click &quot;Following&quot; to see content only from accounts you follow, <strong>in reverse chronological order</strong>. When you select this option, you won&#39;t see recommended content.&quot;</em></p>
+<li>Choosing Following shows only content from followed accounts in reverse chronological order, with no recommended content <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed system card</a>, updated 2026-12-14.<blockquote>
+<p><em>&quot;Open the Feed menu and select &quot;Following&quot; to see posts only from accounts you follow, <strong>in reverse chronological order</strong>.&quot;</em></p>
 </blockquote>
 </li>
 <li>Custom feeds were introduced in 2024 <span class="badge ok">verified</span> <a href="https://about.fb.com/news/2025/02/share-custom-feeds-on-threads/" target="_blank" rel="noopener">You Can Now Share Your Custom Feeds on Threads</a>. The wording of the 2025-02-04 post: <em>&quot;We originally launched custom feeds <strong>last year</strong>&quot;</em>.</li>
@@ -184,7 +177,7 @@
 <blockquote>
 <p><em>&quot;Content surfaced in the <strong>dedicated fediverse feed</strong> on Threads appears in <strong>reverse chronological order</strong>, with the newest posts from profiles you follow coming first.&quot;</em></p>
 </blockquote>
-<p>This isolation appears to exist because external-server content has no Threads engagement-signal history (the 50 features below are all based on <code>Text Post App</code> logs), which makes scoring itself impossible <span class="badge est">inferred</span>.</p>
+<p>This isolation appears to exist because external-server content has no Threads engagement-signal history, which makes scoring itself impossible <span class="badge est">inferred</span>.</p>
 <h3 id="scale">Scale</h3>
 <p>Zuckerberg said at the Q3 2025 earnings call that Threads&#39; DAU exceeded <strong>150M</strong> <span class="badge ok">verified</span>.</p>
 <blockquote>
@@ -196,7 +189,7 @@
 </blockquote>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="candidate-generation-retrieval">Candidate generation (retrieval)</h2>
-<p>Threads collects all content from followed accounts but only a portion of public content as candidates <span class="badge ok">verified</span> system card. The card gives neither per-stage candidate counts nor approaches such as ANN or embedding retrieval <span class="badge obs">observed</span> 2026-08-09. Conversely, eligible Threads posts can be recommended to Instagram and Facebook users <span class="badge ok">verified</span> (<a href="#cross-app-distribution-exists-in-the-opposite-direction">cross-app section</a>).</p>
+<p>Threads collects all content from followed accounts but only a portion of public content as candidates <span class="badge ok">verified</span> system card. The card gives neither per-stage candidate counts nor approaches such as ANN or embedding retrieval <span class="badge obs">observed</span> 2026-12-26. Conversely, eligible Threads posts can be recommended to Instagram and Facebook users <span class="badge ok">verified</span> (<a href="#cross-app-distribution-exists-in-the-opposite-direction">cross-app section</a>).</p>
 <p>The system card defines the content it gathers as candidates (the inventory) this way <span class="badge ok">verified</span>:</p>
 <blockquote>
 <p><em>&quot;The system gathers <strong>a portion of the public content available on Threads</strong> and <strong>all the content posted by accounts you follow</strong>, which may include text posts, photos and videos that follow our quality and integrity rules.&quot;</em></p>
@@ -204,12 +197,12 @@
 <ul>
 <li><strong>The asymmetry is explicit.</strong> Followed content is <em>all</em>, and public content is <em>a portion</em>.</li>
 <li>There is <strong>no</strong> time boundary such as &quot;since last login&quot; found in the Facebook Feed card.</li>
-<li><strong>No candidate counts appear at all.</strong> Unlike the Facebook card, the Threads card gives no per-stage figures <span class="badge obs">observed</span> 2026-08-09.<ul>
+<li><strong>No candidate counts appear at all.</strong> Unlike the Facebook card, the Threads card gives no per-stage figures <span class="badge obs">observed</span> 2026-12-26.<ul>
 <li>The Facebook card states about 500 at pass 0 and 1,000→200 for Video.</li>
 <li>The corpus inspected is 1 ig-threads-feed card body.</li>
 </ul>
 </li>
-<li>There is <strong>no</strong> passage mentioning ANN, embedding retrieval, or two-tower (a structure that embeds users and items separately and matches them) <span class="badge obs">observed</span> 2026-08-09.<ul>
+<li>There is <strong>no</strong> passage mentioning ANN, embedding retrieval, or two-tower (a structure that embeds users and items separately and matches them) <span class="badge obs">observed</span> 2026-12-26.<ul>
 <li>The corpus inspected is the same card body.</li>
 </ul>
 </li>
@@ -259,40 +252,26 @@
 </tbody></table></div>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="ranking">Ranking</h2>
-<p>The only primary source describing how Threads ranking behaves is the system card <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">Instagram Threads Feed</a>, updated 2025-03-07. The card lists 10 prediction heads and 50 signals but does not disclose the weights or how they are combined <span class="badge obs">observed</span> 2026-08-09 (<a href="#10-prediction-heads-verbatim-in-card-order">prediction heads section</a>). All 50 signals belong to the <code>Text Post App</code> namespace, and Instagram never appears in a signal sentence <span class="badge obs">observed</span> 2026-08-09 (<a href="#50-signals--all-in-the-text-post-app-namespace">signal namespace section</a>). The 2026-10-20 Instagram paper states in one sentence that Threads launched debiased signals in late-stage ranking <span class="badge ok">verified</span> (<a href="#10-prediction-heads-verbatim-in-card-order">prediction heads section</a>).</p>
+<p>Effectively the only primary source describing how Threads ranking behaves is the system card <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">Instagram Threads Feed</a>, updated 2026-12-14. The card lists 10 prediction heads and 50 signals but does not disclose the weights or how they are combined <span class="badge obs">observed</span> 2026-12-26 (<a href="#10-prediction-heads-verbatim-in-card-order">prediction heads section</a>). Instagram never appears in a signal sentence <span class="badge obs">observed</span> 2026-12-26 (<a href="#50-signals--all-in-the-text-post-app-namespace">signal namespace section</a>). The 2026-10-20 Instagram paper states in one sentence that Threads launched debiased signals in late-stage ranking <span class="badge ok">verified</span> (<a href="#10-prediction-heads-verbatim-in-card-order">prediction heads section</a>).</p>
 <h3 id="10-prediction-heads-verbatim-in-card-order">10 prediction heads (verbatim, in card order)</h3>
-<p>Four of the prediction heads on the card are 2-step chained events that also ask about the next action after a click. The card has no heads predicting repost, quote, or follow, and no negative prediction heads <span class="badge obs">observed</span> 2026-08-09.</p>
+<p>The 10 prediction heads on the 2026-12-14 card update include predictions of negative actions, follow and screenshot <span class="badge ok">verified</span>. There are no heads predicting repost or quote <span class="badge obs">observed</span> 2026-12-26.</p>
 <ol>
 <li><em>&quot;How likely you are to <strong>like</strong> a post&quot;</em></li>
 <li><em>&quot;How likely you are to <strong>scroll past</strong> a post rather than engage with it&quot;</em></li>
-<li><em>&quot;How likely you are to click on a post&#39;s <strong>author&#39;s profile and then click on another post</strong>&quot;</em></li>
-<li><em>&quot;How likely you are to click on a post <strong>and then click on another post</strong>&quot;</em></li>
-<li><em>&quot;How likely you are to <strong>create a reply</strong> to a post&quot;</em></li>
-<li><em>&quot;How likely you are to <strong>click on</strong> a post&quot;</em></li>
-<li><em>&quot;How likely you are to click on a post&#39;s <strong>author&#39;s profile</strong>&quot;</em></li>
-<li><em>&quot;How likely you are to click on a post <strong>and then like it</strong>&quot;</em></li>
-<li><em>&quot;<strong>How much time</strong> you spend viewing a post&#39;s <strong>permalink page</strong>&quot;</em></li>
-<li><em>&quot;<strong>How much time</strong> you spend viewing a post&quot;</em></li>
+<li><em>&quot;How likely you are to say you&#39;re <strong>interested, rather than not interested</strong>, in a post&quot;</em></li>
+<li><em>&quot;How likely you are to open the <strong>share menu</strong> on a post&quot;</em></li>
+<li><em>&quot;How likely you are to <strong>reply</strong> to a post&quot;</em></li>
+<li><em>&quot;How likely you are to <strong>block, mute or report</strong> an account or post&quot;</em></li>
+<li><em>&quot;How likely you are to tap on a post <strong>author&#39;s profile and then like</strong> a post&quot;</em></li>
+<li><em>&quot;How likely you are to take a <strong>screenshot</strong> of a post&quot;</em></li>
+<li><em>&quot;How likely you are to <strong>follow</strong> the post&#39;s author&quot;</em></li>
+<li><em>&quot;<strong>How much time</strong> you&#39;ll spend viewing a post&quot;</em></li>
 </ol>
-<p>Reading the list as a structure, the following stands out:</p>
 <ul>
-<li><strong>4 of the 10 are 2-step chained events.</strong> The prediction target is the &quot;next action after a click,&quot; not a single click.<ul>
-<li>The heads are 3, 4, 8, and the permalink dwell of 9.</li>
-<li>This appears to be because session extension is closer to the target metric for a conversational app <span class="badge est">inferred</span>.</li>
-</ul>
-</li>
-<li><strong>There are no repost, quote, or follow prediction heads.</strong> These are core Threads interactions, yet they do not appear on the card <span class="badge obs">observed</span> 2026-08-09.<ul>
-<li>The corpus inspected is 1 ig-threads-feed card body.</li>
-</ul>
-</li>
-<li><strong>There is not a single negative prediction head</strong> <span class="badge obs">observed</span> 2026-08-09.<ul>
-<li>The Facebook Feed card states that it uses hide/snooze/report/angry predictions in the direction of &quot;lowering distribution&quot; (see <a href="facebook.html">facebook.md</a>).</li>
-<li>The Threads card has no counterpart; Hide/Mute/Report appear <strong>only as user controls</strong> <span class="badge obs">observed</span> 2026-08-09.</li>
-<li>The corpus inspected is the same card body.</li>
-</ul>
-</li>
-<li><code>scroll past</code> has the same name and meaning as the head on the Facebook Feed card. It appears to reuse a shared feature definition <span class="badge est">inferred</span>.</li>
-<li><strong>The card has zero information on weights and how they are combined.</strong> It does not even give the value model formula <span class="badge obs">observed</span> 2026-08-09.<ul>
+<li>Block, mute and report are grouped into one head <span class="badge ok">verified</span> same card. The card does not say how much it lowers the score.</li>
+<li>The only chained head that also asks about the next action after a click is number 7 <span class="badge obs">observed</span> 2026-12-26. The 2025-03-07 version had four.</li>
+<li>The card introduces this list as &quot;some of the significant predictions&quot; <span class="badge ok">verified</span>. It therefore cannot be read to mean that actions missing from the list are not predicted.</li>
+<li><strong>The card has zero information on weights and how they are combined.</strong> There is not even a value model formula <span class="badge obs">observed</span> 2026-12-26.<ul>
 <li><p>Outside the card, the 2026-10-20 Instagram Feed paper states in one sentence that Threads also launched debiased signals in late-stage ranking (a term that separately weights only the increment of a prediction over the viewer, item and request baselines) <span class="badge ok">verified</span> — <a href="https://arxiv.org/abs/2610.27423" target="_blank" rel="noopener">arXiv 2610.27423</a> §8 (paper). It does not say which signals the change applies to or what the results were. The operator itself is described in <a href="instagram.html#feed-value-model--the-original-prediction-and-the-increment-are-weighted-separately">instagram.md</a>.</p>
 <blockquote>
 <p>&quot;Furthermore, Threads has launched debiased signals in late-stage ranking, and Facebook is testing debiased terms in ongoing experiments.&quot;
@@ -303,82 +282,56 @@
 </li>
 </ul>
 <h3 id="50-signals--all-in-the-text-post-app-namespace">50 signals — all in the <code>Text Post App</code> namespace</h3>
-<p>All 50 signals on the system card belong to the Text Post App namespace, and not one signal sentence mentions Instagram <span class="badge obs">observed</span> 2026-08-09. <strong>This is the most important fact in this note.</strong> We obtained the full card text and counted directly.</p>
+<p>The 50 signals on the 2026-12-14 card update never mention Text Post App, the internal namespace name <span class="badge obs">observed</span> 2026-12-26. In the 2025-03-07 version, all 50 had this name <span class="badge obs">observed</span> 2026-08-09. In both versions, Instagram appears 0 times in the signal sentences.</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
 <tr>
 <th>Item</th>
-<th>Count</th>
+<th><span class="nw">2026-12-14</span> version</th>
+<th><span class="nw">2025-03-07</span> version</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Prediction heads</td>
 <td><strong>10</strong></td>
+<td>10</td>
 </tr>
 <tr>
-<td>Signals (5 fixed per prediction)</td>
+<td>Signals (5 per prediction)</td>
 <td><strong>50</strong></td>
+<td>50</td>
 </tr>
 <tr>
-<td><code>Text Post App</code> appears in signal sentence</td>
-<td><strong>50 / 50</strong></td>
+<td><code>Text Post App</code> appearances in signal sentences</td>
+<td><strong>0</strong></td>
+<td>50</td>
 </tr>
 <tr>
-<td><code>Instagram</code> appears in signal sentence</td>
-<td><strong>0 / 50</strong></td>
-</tr>
-<tr>
-<td><code>Instagram</code> appears in whole document</td>
-<td>6 (all in card title and overview text: <em>&quot;Instagram Threads Feed&quot;</em>)</td>
+<td><code>Instagram</code> appearances in signal sentences</td>
+<td><strong>0</strong></td>
+<td>0</td>
 </tr>
 </tbody></table></div>
 <ul>
-<li>The corpus inspected is <strong>the entire body of 1 ig-threads-feed card</strong>, and the counts in the table are the string counts within it <span class="badge obs">observed</span> 2026-08-09.</li>
-<li>To reproduce, render <code>https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/</code> and count the strings <code>Text Post App</code> and <code>Instagram</code>.</li>
-<li>The original HTML is client-rendered, so <code>curl</code> alone does not return the body. See the &quot;Validity period of system card quotes&quot; section of <a href="facebook.html">facebook.md</a>.</li>
+<li>The corpus inspected is 1 ig-threads-feed card body per version <span class="badge obs">observed</span> 2026-08-09, 2026-12-26.</li>
+<li>The name appears to have disappeared because the signal sentences were rewritten as sentences for general readers <span class="badge est">inferred</span>. The evidence is that the sentence form starting with &quot;This feature captures&quot; and the internal abbreviation vpvd disappeared along with it.</li>
+<li>We keep the interpretation that ranking signals are separate from Instagram, but the evidence has weakened <span class="badge est">inferred</span>. The evidence remaining in the current version is that the signal sentences refer only to actions within Threads.</li>
 </ul>
-<p>The URL slug <code>ig-threads-feed</code> places it in the Instagram namespace, yet not one feature inside it references Instagram. Organizationally it sits under Instagram, and in the feature store it is entirely separate. <code>Text Post App</code> is Threads&#39; internal codename, exposed as is even in a regulatory document. <span class="badge est">inferred</span></p>
 <h3 id="actual-feature-sentences-all-verified-card-verbatim">Actual feature sentences (all <span class="badge ok">verified</span>, card verbatim)</h3>
-<p>The card&#39;s feature sentences show that a minute-level real-time like sequence, a conversation tree up to depth 2, and position in the feed are all used as features <span class="badge ok">verified</span>.</p>
+<p>The signals in the 2026-12-14 update include lists of actions from the last 15 minutes, position in the feed, history of opening the three-dot menu, and reactions to replies <span class="badge ok">verified</span>.</p>
 <ul>
-<li>Liked media IDs are a <strong>minute-level real-time sequence feature</strong>, with a length cap of 100 <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;This feature captures the media IDs that the viewer has liked on Text Post App <strong>in the last 15 minutes, up to a maximum of 100 IDs</strong>&quot;</em></p>
+<li>Posts liked and accounts scrolled past in the last 15 minutes are signals <span class="badge ok">verified</span>.<blockquote>
+<p><em>&quot;Posts you liked in the last 15 minutes&quot;</em>
+<em>&quot;Accounts whose posts you scrolled past in the last 15 minutes&quot;</em></p>
 </blockquote>
 </li>
-<li><strong>It builds features from the conversation tree up to depth 2</strong> <span class="badge ok">verified</span>. This form exists only in Threads.<blockquote>
-<p><em>&quot;This feature captures the engagement of <strong>descendants</strong> (e.g. replies, likes) on Text Post App <strong>within level 2</strong> (i.e. replies to replies) over the past 6 hours...&quot;</em></p>
-</blockquote>
-</li>
-<li>It uses the feed&#39;s current page size as a feature <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;This feature captures the <strong>current page size</strong> of the Text Post App feed, which can affect the number of posts displayed to the user&quot;</em></p>
-</blockquote>
-</li>
-<li><strong>Position is a feature.</strong> It uses the feed&#39;s page index as a feature <span class="badge ok">verified</span>. It is the same pattern as the Facebook card.<blockquote>
-<p><em>&quot;This feature captures the <strong>page index</strong> of the Text Post App feed, which can affect the order of posts displayed to the viewer&quot;</em></p>
-</blockquote>
-</li>
-<li>It uses the device platform the viewer uses as a feature <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;This feature captures the <strong>device platform</strong> used by the viewer on Text Post App, such as iOS or Android&quot;</em></p>
-</blockquote>
-</li>
-<li>It aggregates media engagement by viewer country over the past week <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;This feature captures the engagement of media on Text Post App feed <strong>by viewer country</strong> over the past week...&quot;</em></p>
-</blockquote>
-</li>
-<li>It uses dwell as <strong>buckets</strong>, not as a continuous value <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;...the amount of time viewers spend on Text Post App feed broken down by <strong>time spent buckets</strong> over the past 84 days&quot;</em></p>
-</blockquote>
-</li>
-<li>The internal metric abbreviation vpvd is exposed as is in the media dwell counter feature <span class="badge ok">verified</span>. Its definition is not public.<blockquote>
-<p><em>&quot;Media time spent counter features on Text Post App for the past 6 hours, including <strong>vpvd</strong> impressions.&quot;</em></p>
-</blockquote>
-</li>
-<li>It is the profile tab of a regular author, but the internal field name is <code>brand profile</code> <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;...including how many times the <strong>brand profile</strong> was tapped&quot;</em></p>
-</blockquote>
-</li>
+<li>The position where a post would be placed in the feed is a signal <span class="badge ok">verified</span>: <em>&quot;Where the post would appear in your feed&quot;</em></li>
+<li>The history of opening the three-dot menu feeds into the interest and block, mute and report predictions <span class="badge ok">verified</span>: <em>&quot;Posts you recently opened the three-dot menu on&quot;</em></li>
+<li>Reactions on the reply side are also signals <span class="badge ok">verified</span>: <em>&quot;How many times the post&#39;s replies were viewed over the past month&quot;</em></li>
+<li>Whether a post is recommended or from a followed account is a signal for the follow prediction <span class="badge ok">verified</span>: <em>&quot;Whether the post is recommended or from an account you follow&quot;</em></li>
+<li>The sentences in the 2025-03-07 version on the cap of 100 for the liked list, reply depth 2, device platform and viewer country are not in the current version <span class="badge obs">observed</span> 2026-12-26. A missing sentence does not mean the model does not use that feature.</li>
 </ul>
-<p>The lookback windows (past periods over which a feature aggregates actions) collected from all signal sentences are <strong>15 minutes / 1 hour / 6 hours / 1 day / 1 week / 1 month / 28 days / 84 days</strong> <span class="badge ok">verified</span>. This differs from the Facebook card&#39;s tiers of 2 hours to 180 days, and <strong>Threads skews toward much shorter windows.</strong> The freshness window appears to be short because it is a real-time conversation app <span class="badge est">inferred</span>.</p>
+<p>The lookback windows (past periods over which a feature aggregates actions) in the signal sentences are <strong>15 minutes / 1 hour / 1 week / 1 month / 12 weeks</strong> <span class="badge ok">verified</span>. The 6-hour, 1-day and 28-day windows in the 2025-03-07 version are not in the current version <span class="badge obs">observed</span> 2026-12-26.</p>
 <h3 id="online-results--quarterly-increments-are-disclosed">Online results — quarterly increments are disclosed</h3>
 <p>Threads is <strong>a rare surface where ranking improvements are reported quarterly as a single number</strong> <span class="badge ok">verified</span>. The evidence is Meta&#39;s earnings calls.</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table><colgroup><col class="w6"><col class="grow"><col class="w8"></colgroup>
@@ -411,9 +364,13 @@
 </ul>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="re-ranking-diversity-and-filters">Re-ranking, diversity, and filters</h2>
-<p>In the inspected primary sources, the ig-threads-feed card body and 2 Threads engineering blog posts, there are no diversity and dedup (duplicate removal) rules at all <span class="badge obs">observed</span> 2026-08-09. Even a sentence like the Facebook card&#39;s <em>&quot;you wouldn&#39;t see multiple video posts in a row&quot;</em> is absent from these sources <span class="badge obs">observed</span> 2026-08-09. Threads introduced suppression of political content recommendations on 2024-02-09 and reversed it on 2025-01-08, at which point it changed the control to 3 levels with standard as the default <span class="badge ok">verified</span> (<a href="#political-content--full-dated-record-of-removing-a-filter-layer-entirely">political content section</a>). Ads were running in feeds worldwide as of the Q3 2025 earnings call <span class="badge ok">verified</span> (<a href="#ads">ads section</a>).</p>
+<p>As of the 2026-12-14 card update, Threads ranks posts predicted to be low quality or against its rules lower, and spaces out posts from the same account <span class="badge ok">verified</span> <a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">ig-threads-feed card</a>. The size of the spacing, how it is applied, and dedup rules are not public <span class="badge obs">observed</span> 2026-12-26. Threads introduced suppression of political content recommendations on 2024-02-09, rolled it back on 2025-01-08, and at that time changed the control to 3 levels with standard as the default <span class="badge ok">verified</span> (<a href="#political-content--full-dated-record-of-removing-a-filter-layer-entirely">political content section</a>). Ads were running in the global feed as of the Q3 2025 earnings call <span class="badge ok">verified</span> (<a href="#ads">ads section</a>).</p>
+<p>The original text of the card is as follows <span class="badge ok">verified</span>. The 2025-03-07 version had no diversity sentence <span class="badge obs">observed</span> 2026-08-09.</p>
+<blockquote>
+<p><em>&quot;The system also predicts whether a post may be low quality or go against our rules and ranks those posts lower, and it spaces out posts from the same account so your feed shows a variety of people.&quot;</em></p>
+</blockquote>
 <p>The related topic note is <code>topics/feed-diversity.md</code>.</p>
-<p>It says only that integrity applies at the inventory stage <span class="badge ok">verified</span>. The wording is inside the inventory sentence: <em>&quot;follow our <strong>quality and integrity rules</strong>&quot;</em>.</p>
+<p>Integrity appears in two places <span class="badge ok">verified</span>. The inventory stage sets the condition <em>&quot;follow our <strong>quality and integrity rules</strong>&quot;</em>, and the ranking stage lowers ranks based on low-quality and violation predictions, as in the sentence above.</p>
 <h3 id="political-content--full-dated-record-of-removing-a-filter-layer-entirely">Political content — full dated record of removing a filter layer entirely</h3>
 <p>Threads introduced a policy on 2024-02-09 to suppress political content on recommendation surfaces and reversed it on 2025-01-08 <span class="badge ok">verified</span>. In reversing it, it changed the political content control to three levels, less, standard, and more, with standard as the default <span class="badge ok">verified</span>. This is the cleanest &quot;policy → ranking&quot; transition case this repository can track.</p>
 <p><strong>Suppression was introduced on 2024-02-09</strong> <span class="badge ok">verified</span> <a href="https://about.instagram.com/blog/announcements/continuing-our-approach-to-political-content-on-instagram-and-threads" target="_blank" rel="noopener">Continuing Our Approach to Political Content on Instagram and Threads</a>.</p>
@@ -493,26 +450,25 @@ The definition of the target is loose — <em>&quot;potentially related to thing
 </ul>
 <h3 id="new-content">New content</h3>
 <p>There is <strong>no primary source</strong> on how Threads handles new content. Threads has nothing that corresponds to the Epinet paper from Facebook Reels (a cold start technique that approximates uncertainty to explore new videos).</p>
-<p><span class="badge est">inferred</span> However, the window that the descendants (level 2) engagement features look at is very short, <strong>1 hour and 6 hours</strong>, and the earnings calls repeatedly use same-day freshness as a metric for Facebook and Instagram (<a href="facebook.html">facebook.md</a>). Taken together, Threads is likely to use early engagement velocity as a signal for new content as well. <strong>There is no direct evidence.</strong></p>
+<p><span class="badge est">inferred</span> Threads is also likely to use early engagement velocity as a signal for new content. The evidence is that the card has signals with 15-minute and 1-hour windows, and that the earnings calls repeatedly use same-day freshness as a metric for Facebook and Instagram (<a href="facebook.html">facebook.md</a>). <strong>There is no direct evidence.</strong></p>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="feedback-signals">Feedback signals</h2>
-<p>By prediction head, what Threads counts as positive is like, reply authoring, tap, dwell time, and the chain of actions after a tap <span class="badge ok">verified</span> (<a href="#what-counts-as-positive-derived-backward-from-the-prediction-heads">positive section</a>). Negative signals come only from user controls such as Hide and Report, not from a prediction head <span class="badge obs">observed</span> 2026-08-09 (<a href="#negative-signals-exist-only-as-controls-not-as-predictions">negative signals section</a>). On 2026-02-11, Dear Algo arrived, which lets users request feed adjustments through a public post <span class="badge ok">verified</span>. On 2026-06-16, Your Algo was added, which makes the same request privately <span class="badge ok">verified</span> (<a href="#dear-algo--your-algo--instructing-the-ranker-in-natural-language">Dear Algo section</a>).</p>
+<p>Judging by the prediction heads in the 2026-12-14 update, what Threads counts as positive is like, reply, opening the share menu, screenshot, follow, marking interest and dwell time <span class="badge est">inferred</span> (<a href="#what-counts-as-positive-derived-backward-from-the-prediction-heads">positive section</a>). On the negative side, there is a prediction head that groups block, mute and report <span class="badge ok">verified</span> (<a href="#negative-signals-exist-only-as-controls-not-as-predictions">negative signals section</a>). On 2026-02-11, Dear Algo arrived, which lets users request feed adjustments through a public post <span class="badge ok">verified</span>. On 2026-06-16, Your Algo was added, which makes the same request privately <span class="badge ok">verified</span> (<a href="#dear-algo--your-algo--instructing-the-ranker-in-natural-language">Dear Algo section</a>).</p>
 <h3 id="what-counts-as-positive-derived-backward-from-the-prediction-heads">What counts as positive (derived backward from the prediction heads)</h3>
-<p>Working backward from the prediction heads, like, reply authoring, post tap, author profile tap, post dwell time, permalink dwell time, and the <strong>chain of actions after a tap</strong> count as positive <span class="badge ok">verified</span>. The evidence is the <a href="#10-prediction-heads-verbatim-in-card-order">10-item list above</a>.</p>
-<p><code>scroll past</code> is the only negative-direction prediction, and even this is described as <strong>the opposite prediction of &quot;does not engage,&quot; not a separate negative head</strong> <span class="badge ok">verified</span>.</p>
+<p>Working backward from the prediction heads, like, reply, opening the share menu, like after entering a profile, screenshot, follow, marking interest, and post dwell time count as positive <span class="badge est">inferred</span>. The evidence is the <a href="#10-prediction-heads-verbatim-in-card-order">10-item list above</a>, and the card does not state the sign of the weight for each head.</p>
+<p>There are two negative-direction predictions. <code>scroll past</code> is the probability of passing by without engaging, and the other is the probability of block, mute or report <span class="badge ok">verified</span>.</p>
 <h3 id="negative-signals-exist-only-as-controls-not-as-predictions">Negative signals exist only as controls, not as predictions</h3>
-<p>On the Threads card, negative signals come only from user controls, not from a prediction head <span class="badge obs">observed</span> 2026-08-09 (<a href="#10-prediction-heads-verbatim-in-card-order">prediction head section</a>). The multiplier and the degree of decay for the controls are not public, and the card does not even have a duration expression such as <em>&quot;temporarily&quot;</em>, which the Facebook card has <span class="badge obs">observed</span> 2026-08-09. The corpus inspected is the body of 1 ig-threads-feed card.</p>
-<p>The system card&#39;s list of controls is as follows <span class="badge ok">verified</span>.</p>
+<p class="warn">⚠ The title of this section reflects the 2025-03-07 version. In the 2026-12-14 update, block, mute and report have also entered as a prediction head <span class="badge ok">verified</span> (<a href="#10-prediction-heads-verbatim-in-card-order">prediction heads section</a>). The multiplier and the degree of decay for the controls are still not on the card <span class="badge obs">observed</span> 2026-12-26.</p>
+<p>The controls in the 2026-12-14 update are eight: Block, Unfollow, Interested / Not interested, the Following feed, Mute, Your Algo, Report, and Not interested <span class="badge ok">verified</span>.</p>
 <ul>
-<li>Pressing <strong>Hide</strong> means that post does not show up in the feed again, and it also helps make similar content show up less <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;you can click &quot;Hide&quot; so you won&#39;t see that post again in your feed. This action also helps to <strong>limit similar content</strong> from showing up in your feed.&quot;</em></p>
+<li>Pressing <strong>Not interested</strong> in the three-dot menu means that post does not show up again, and similar content also decreases <span class="badge ok">verified</span>.<blockquote>
+<p><em>&quot;This also helps limit similar content in your feed.&quot;</em></p>
 </blockquote>
 </li>
 <li>Making a <strong>Report</strong> means the system tries to show less content similar to the content you reported <span class="badge ok">verified</span>.<blockquote>
-<p><em>&quot;The system will try to <strong>show you less content that is similar</strong> to the content you reported.&quot;</em></p>
+<p><em>&quot;The system will try to show you less content that is similar to the content you reported.&quot;</em></p>
 </blockquote>
 </li>
-<li>Unfollow / Mute / Share</li>
 </ul>
 <h3 id="dear-algo--your-algo--instructing-the-ranker-in-natural-language">Dear Algo / Your Algo — instructing the ranker in natural language</h3>
 <p>Dear Algo adjusts the feed for 3 days when a user writes what they want to see more or less of in a public post <span class="badge ok">verified</span>. Your Algo makes the same request privately and lets the user choose the duration from 1, 3, or 7 days <span class="badge ok">verified</span>. How the two features combine with existing ranking signals is not public.</p>
@@ -578,7 +534,7 @@ Availability: <em>&quot;available now in the US, New Zealand, Australia, and the
 </blockquote>
 <ul>
 <li><strong>This one line, that ZippyDB handles <code>feed ranking/state</code>, is the only first-party statement about Threads ranking infrastructure.</strong> It names neither a model nor feature serving; it only tells where the state is stored.</li>
-<li><strong>The combination of reusing most infrastructure (TAO/ZippyDB/Django) while keeping ranking signals 100% separate as <code>Text Post App</code></strong> is the actual shape of the Threads system <span class="badge est">inferred</span>. Reading the two primary sources together gives this picture.</li>
+<li>The actual shape of the Threads system is a combination of <strong>reusing most infrastructure (TAO/ZippyDB/Django) while keeping ranking signals separate as actions within Threads</strong> <span class="badge est">inferred</span>. Reading the two primary sources together gives this picture.</li>
 </ul>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="open-questions">Open questions</h2>
@@ -587,15 +543,18 @@ Availability: <em>&quot;available now in the US, New Zealand, Australia, and the
 <li><strong>What handles new-user cold start after 2024-11-13?</strong> Instagram follow import was turned off, and there is no primary source on the replacement (interest onboarding / pure recommendation / reduced suggestions). <strong>This is the largest gap in these notes.</strong></li>
 <li><strong>What is the candidate generation approach?</strong> It is unknown whether embedding retrieval is used or how many candidates there are at each stage. Unlike Facebook, the system card gives no numbers at all.</li>
 <li><strong>What is the balance between recommendations and follows?</strong> Meta only said it would &quot;rebalance&quot; on 2024-11-21 and never gave before-and-after ratios. Threads has no measured disclosure that corresponds to Facebook&#39;s WVCR (Widely Viewed Content Report).</li>
-<li><strong>Do diversity and dedup rules exist?</strong> There is no primary source at all.</li>
-<li><strong>Does it predict repost, quote, or follow?</strong> The card has no head for them, and we cannot tell whether they are actually not used or whether the card lists only some of the main predictions (<em>&quot;some of the significant predictions&quot;</em>).</li>
-<li><strong>How are negative signals reflected in ranking?</strong> Facebook states negative prediction heads explicitly, but the Threads card does not, and the effect size of Hide/Report is not public either.</li>
+<li><strong>How far apart are posts from the same account spaced, and is it a hard rule or a score penalty?</strong> The 2026-12-14 card update only says they are spaced out. There is no primary source for dedup rules.</li>
+<li><strong>Are repost and quote predicted?</strong> The 2026-12-14 card update also lacks both heads, and we cannot tell whether they are actually unused or the card lists only part of the major predictions (<em>&quot;some of the significant predictions&quot;</em>).<ul>
+<li>The follow prediction question is resolved. The same version of the card has a head for following the author <span class="badge ok">verified</span>.</li>
+</ul>
+</li>
+<li><strong>How much does the block, mute and report prediction lower the score?</strong> All that can be known is that the 2026-12-14 card update has the prediction head; the size of the effect is not public.</li>
 <li><strong>Where in the pipeline do Dear Algo / Your Algo apply?</strong> Nothing is known about whether it is a candidate filter or a score boost, or about what parses the natural language (an LLM or a topic classifier). This intersects with <code>topics/llm-in-recsys.md</code>.</li>
 <li><strong>Is Threads one of the &quot;three giant transformers&quot; or does it run on the Instagram stack?</strong> Its name is missing from Zuckerberg&#39;s remarks.</li>
 <li><strong>When was the rollback of political content actually fully deployed?</strong> There is only &quot;starting this week&quot; and no completion announcement.</li>
 <li><strong>What is Threads&#39; EU MAU?</strong> We can only back-calculate that it is under 45 million from the non-designation as a VLOP, and we could not confirm the actual figure.</li>
 <li><strong>Will fediverse content ever enter the For You ranking corpus?</strong> Currently it is isolated on a separate reverse-chronological surface.</li>
-<li><strong>The system card update has stopped at 2025-03-07.</strong> The Facebook cards are updated through 2026, but the Threads card has stayed the same for 1 year and a half. The earnings calls (IR) say ranking changed significantly in Q3 and Q4 2025 in the meantime. <strong>The card likely does not reflect the current system.</strong></li>
+<li><strong>Among the differences between the 2025-03-07 and 2026-12-14 versions, which are system changes and which are wording changes?</strong> The card has no change log, so it is impossible to know when the new heads entered the ranker.</li>
 </ol>
 <p class="totop"><a href="#toc">↑ Contents</a></p>
 <h2 id="sources">Sources</h2>
@@ -609,7 +568,7 @@ Availability: <em>&quot;available now in the US, New Zealand, Australia, and the
 </ul>
 <h3 id="meta-transparency-center-primary-documents-for-regulatory-compliance">Meta Transparency Center (primary documents for regulatory compliance)</h3>
 <ul>
-<li><a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">Instagram Threads Feed system card</a> — last updated 2025-03-07. <strong>The only primary source that describes how Threads ranking works.</strong> ⚠ It is client-rendered, so <code>curl</code> does not return the body.</li>
+<li><a href="https://transparency.meta.com/features/explaining-ranking/ig-threads-feed/" target="_blank" rel="noopener">Instagram Threads Feed system card</a> — 2026-12-14 update (viewed 2026-12-26), a regulatory document. <strong>Effectively the only primary source that describes how Threads ranking works.</strong> ⚠ It is client-rendered, so <code>curl</code> does not return the body.</li>
 <li><a href="https://transparency.meta.com/features/explaining-ranking/" target="_blank" rel="noopener">Our approach to explaining ranking (index)</a> — the Threads card is included as <strong>one of 10 Instagram sections</strong>.</li>
 <li><a href="https://transparency.meta.com/reports/regulatory-transparency-reports/" target="_blank" rel="noopener">Regulatory and Other Transparency Reports</a> — DSA Art. 15/24 group, Japan IDPA designation</li>
 </ul>
