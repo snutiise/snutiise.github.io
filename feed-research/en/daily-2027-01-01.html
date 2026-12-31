@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2027-01-01 — feed-research</title>
+<meta name="description" content="In one line: Kuaishou deployed a system that uses a language model to pre-generate ad candidates across an entire e-commerce ad surface. Advertising revenue…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2027-01-01.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2027-01-01.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2027-01-01.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2027-01-01.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2027-01-01 — feed-research">
+<meta property="og:description" content="In one line: Kuaishou deployed a system that uses a language model to pre-generate ad candidates across an entire e-commerce ad surface. Advertising revenue…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2027-01-01.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2027-01-01.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2027-01-01">2027-01-01</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Friday</li>
+<li><span class="meta-k">Reading time</span>5 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2027-01-01.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>0</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>Kuaishou deployed a system that uses a language model to pre-generate ad candidates across an entire e-commerce ad surface. Advertising revenue rose 2.23% in an A/B test.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">3</span></summary><ol><li><a href="#1-a-language-model-creates-ad-candidates-before-the-request--kuaishou-radar"><span class="num">1</span>A language model creates ad candidates before the request — Kuaishou (radar)</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<h2 id="1-a-language-model-creates-ad-candidates-before-the-request--kuaishou-radar"><span class="num">1</span>A language model creates ad candidates before the request — Kuaishou (radar)</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.48404" target="_blank" rel="noopener">From Pretrained LLMs to Industrial Generative Retrieval: Adaptation, Personalization, and Efficiency</a> — Kuaishou Technology, 2026-12-30 v1, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> A recommendation system first narrows a vast set of items to candidates (retrieval) and then ranks them. Generative retrieval gives each item a SID (Semantic ID, an identifier that represents an item as a short code sequence), and the model directly generates SIDs that suit the user to pick candidates. Using a pretrained language model for this requires teaching it SIDs it did not know, having it read long user information cheaply, and producing hundreds of candidates quickly. This paper describes KAD, a system that solves each of these three problems, and its deployment results on a Kuaishou ad surface.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. The language model does not keep user requests waiting</span></p></div>
+<ul>
+<li>KAD pre-generates ad candidates for each user and caches them, then pulls that list when a request arrives and passes it to filtering and ranking <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.48404v1" target="_blank" rel="noopener">HTML version section 3</a>.<ul>
+<li>The paper calls this approach nearline (computing and storing at intervals, outside the real-time request path). We did not find in the body how often candidates are regenerated.</li>
+</ul>
+</li>
+<li>The inputs are recent ad reactions, shopping history, related e-commerce text, and a user profile describing long-term interests <span class="badge ok">verified</span> — same version section 3.2.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. Feeding the user profile as compressed vectors worked better than as text</span></p></div>
+<ul>
+<li>Compressing the profile text into 4 vectors and adding them to the model&#39;s middle layers raised both accuracy and throughput compared with feeding the text as is <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.48404v1" target="_blank" rel="noopener">HTML version Table 4</a>.<ul>
+<li>Hit@128 in the table below is the share of cases where the SID of the ad the user actually reacted to is among the 128 generated candidates. Throughput is per GPU.</li>
+</ul>
+</li>
+</ul>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table><colgroup><col class="grow"><col><col class="w6"><col></colgroup>
+<thead>
+<tr>
+<th>How the profile is fed</th>
+<th>Profile length (average tokens)</th>
+<th>Hit@128</th>
+<th>Requests per second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Not fed</td>
+<td>0</td>
+<td>0.288</td>
+<td>85.13</td>
+</tr>
+<tr>
+<td>Text as is</td>
+<td>409.1</td>
+<td>0.301</td>
+<td>52.43</td>
+</tr>
+<tr>
+<td>4 vectors, added at a fixed ratio</td>
+<td>4</td>
+<td>0.327</td>
+<td>82.95</td>
+</tr>
+<tr>
+<td>4 vectors, ratio adjusted by context (KAD)</td>
+<td>4</td>
+<td>0.335</td>
+<td>79.92</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>KAD resets the ratio of the four vectors each time it generates one SID token <span class="badge ok">verified</span> — same version section 3.2.<ul>
+<li>The design aims to let candidates for the same user reflect different interests on different branches. The gain over a fixed ratio is small, from 0.327 to 0.335.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. Teaching the meaning of SIDs first raises recommendation accuracy substantially</span></p></div>
+<ul>
+<li>Before recommendation training, first teaching the correspondence between SIDs and product descriptions, similar items, and commerce knowledge raised Hit@128 from 0.110 to 0.304 <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.48404v1" target="_blank" rel="noopener">HTML version Table 3</a>.<ul>
+<li>This experiment measured the effect of the whole preliminary stage. The authors state that it cannot separate which training data or mechanism contributed.</li>
+</ul>
+</li>
+<li>In this stage, the original weights are frozen and only the small newly attached parts are trained <span class="badge ok">verified</span> — same version section 3.1, Table 1.<ul>
+<li>The authors call this method WideTuning. The added parameters number 3.34 million.</li>
+<li>On 4 of 5 general ability tests the model was almost the same as the original, and on the Chinese test C-Eval it fell from 0.494 to 0.451.</li>
+</ul>
+</li>
+<li>The subsequent recommendation training updates all weights, including the frozen ones <span class="badge ok">verified</span> — same version section 3.2.<ul>
+<li>Therefore the test results above should not be read as the general ability of the deployed recommendation model <span class="badge est">inferred</span>. The basis is that the tests are presented as a comparison at the stage before recommendation training.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">D. The gain was larger for less active users</span></p></div>
+<ul>
+<li>In an A/B test run for several weeks on 10% of traffic (about 40 million users), advertising revenue rose 2.23% and the order payment rate rose 2.68% <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.48404v1" target="_blank" rel="noopener">HTML version section 4.4</a>.<ul>
+<li>The revenue gain was 3.18% for low-activity users, 1.96% for medium-activity users, and 0.83% for high-activity users.</li>
+<li>The A/B section does not say what system the control group was or what the confidence intervals were.</li>
+</ul>
+</li>
+<li>After the experiment, it was deployed to all traffic on the e-commerce ad surface in question <span class="badge ok">verified</span> — same section.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">Other changes</span></p></div>
+<ul>
+<li>When generating 256 candidates together, it recomputes per-branch intermediate states instead of storing them, cutting GPU memory by 30~44% from the existing method OneLA for two-token SIDs <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.48404v1" target="_blank" rel="noopener">HTML version section 4.3</a>.<ul>
+<li>Throughput loss is at most 1.2%. For three-token SIDs, on the 0.8B model, memory fell 37% and throughput dropped 6.6%.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;Following the evaluation, KAD has been fully deployed to serve all traffic in these scenarios.&quot;
+— <a href="https://arxiv.org/html/2612.48404v1" target="_blank" rel="noopener">arXiv 2612.48404</a> (paper), 2026-12-30</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> The service canon was not edited. Kuaishou is not a tracked service and this is an ads surface, so an entry was added only to <a href="radar.html">radar.md</a> <code>## New this month</code>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> There is one more deployment case showing that using a language model for candidate generation does not require putting it on the real-time request path <span class="badge ok">verified</span>. In exchange, pre-generated candidates may miss the user&#39;s most recent behavior <span class="badge est">inferred</span>. The basis is the structure of serving candidates from a cache, and the paper did not measure this loss.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#kuaishou-kad--a-small-llm-pre-generates-ad-candidates">Kuaishou KAD</a>: source number 1 above.</li>
+<li>This is the first run of the new month, so the 13 entries from 2026-12 moved to <a href="radar.html#earlier-additions-2026-12">Earlier additions (2026-12)</a>.</li>
+<li>Watching ended for all <a href="radar.html#earlier-additions-2026-0809">2026-08~09 entries</a>, which passed their 3-month lifetime. Promotion was not reviewed entry by entry, and the text stays because of anchors.</li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>KAD&#39;s candidate refresh interval and the size of the deployed model: the comparison experiments used Qwen3.5-0.8B, but we did not find a sentence saying the deployed model is the same size.</li>
+<li>Closed 2026-08~09 radar entries marked &quot;deep dive needed&quot;: a person has to choose whether any should be promoted to topics.</li>
+<li>The HTML version of <a href="https://arxiv.org/abs/2612.46318" target="_blank" rel="noopener">ColdCast</a>: it still returned 404 on 2027-01-01, so we could not confirm the company name or experiment scale.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2026-12-31.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2026-12-31</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2027-01-01.html" data-title="일일 리포트 2027-01-01"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
