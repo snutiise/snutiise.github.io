@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://snutiise.disqus.com/embed.js; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://disqus.com/embed/comments/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report 2027-01-02 — feed-research</title>
+<meta name="description" content="In one line: Snap researchers released a method that puts graph information such as common neighbors into vector inner-product search. They evaluated it on…">
+<link rel="canonical" href="https://snutiise.github.io/feed-research/en/daily-2027-01-02.html">
+<link rel="alternate" hreflang="ko" href="https://snutiise.github.io/feed-research/daily-2027-01-02.html">
+<link rel="alternate" hreflang="en" href="https://snutiise.github.io/feed-research/en/daily-2027-01-02.html">
+<link rel="alternate" hreflang="x-default" href="https://snutiise.github.io/feed-research/daily-2027-01-02.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="feed-research">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Daily report 2027-01-02 — feed-research">
+<meta property="og:description" content="In one line: Snap researchers released a method that puts graph information such as common neighbors into vector inner-product search. They evaluated it on…">
+<meta property="og:url" content="https://snutiise.github.io/feed-research/en/daily-2027-01-02.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body data-nav="/feed-research/en/">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+<div class="wrap head-in">
+<a class="brand" href="/en/">0x00</a>
+<nav class="site-nav" aria-label="Main menu"><ul>
+<li><a href="/en/posts/">Posts</a></li>
+<li><a href="/en/series/">Series</a></li>
+<li><a href="/en/tags/">Tags</a></li>
+<li><a href="/feed-research/en/">Research</a></li>
+<li><a href="/en/about/">About</a></li>
+</ul></nav>
+<a class="lang-switch" href="/feed-research/daily-2027-01-02.html" hreflang="ko" lang="ko" aria-label="한국어 (KO)"><span>한</span><span aria-hidden="true" lang="en">EN</span></a>
+</div>
+</header>
+<main id="content" class="wrap">
+<article class="doc">
+<header class="doc-head">
+<p class="kicker"><a href="index.html">Research</a> / <a href="daily.html">Daily reports</a></p>
+<h1 class="h1-mono"><time datetime="2027-01-02">2027-01-02</time></h1>
+</header>
+<ul class="meta">
+<li><span class="meta-k">Day</span>Saturday</li>
+<li><span class="meta-k">Reading time</span>4 min</li>
+<li><span class="meta-k">Translated from</span><a href="../daily-2027-01-02.html" hreflang="ko">Korean</a></li>
+</ul>
+<div class="doc-intro">
+<ul class="chips"><li class="chip">Sources read: <b>1</b></li><li class="chip">Canon files updated: <b>0</b></li><li class="chip">Radar entries: <b>1</b></li></ul>
+<div class="lead"><span class="lb">In one line</span>Snap researchers released a method that puts graph information such as common neighbors into vector inner-product search. They evaluated it on production data, but there are no online experiment results.</div>
+</div>
+<nav class="toc-wrap" id="toc" aria-label="Contents"><details class="toc"><summary>Contents<span class="toc-n">3</span></summary><ol><li><a href="#1-neighbor-overlap-enters-the-score-through-vector-search-alone--snap-radar"><span class="num">1</span>Neighbor overlap enters the score through vector search alone — Snap (radar)</a></li><li><a href="#radar">Radar</a></li><li><a href="#what-to-check-next">What to check next</a></li></ol></details></nav>
+<div class="prose">
+<h2 id="1-neighbor-overlap-enters-the-score-through-vector-search-alone--snap-radar"><span class="num">1</span>Neighbor overlap enters the score through vector search alone — Snap (radar)</h2>
+<div class="blk src"><p><span class="lbl">Source</span> <a href="https://arxiv.org/abs/2612.49730" target="_blank" rel="noopener">SURF: Expressive Structural Adaptation for Billion-Scale Link Prediction with Graph Foundation Models</a> — Snap Inc. and Rice University, 2026-12-31 v1, paper.</p></div>
+<div class="blk ctx"><p><span class="lbl">Background</span> Friend or content recommendation can be viewed as predicting the next edge (link prediction) in a graph where users and items are nodes and relations are edges. Large services precompute a vector for each node and find candidates with a large inner product in an index. This approach is fast but easily misses information such as &quot;how many mutual friends two people have&quot;, and computing it for every candidate is too slow. This paper pre-summarizes neighbor information into short vectors, so the score reflects the overlap while inner-product search is kept.</p></div>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">A. All computation that differs by relation moved to the query side</span></p></div>
+<ul>
+<li>For each node, all neighbors one and two steps away are summarized into a fixed-length vector and stored in advance <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.49730v1" target="_blank" rel="noopener">HTML version section 4.1</a>.<ul>
+<li>Neighbor IDs are hashed into fixed bins, and a logarithm is taken. The paper calls this summary a signature.</li>
+<li>Different neighbors can land in the same bin, so the overlap is an approximation rather than an exact value.</li>
+</ul>
+</li>
+<li>The final score is a weighted sum of two things: the existing graph model&#39;s score and the neighbor summary score <span class="badge ok">verified</span> — section 4.2 of the same version.<ul>
+<li>The neighbor summary score comes in two forms: one that keeps magnitude and one normalized to length 1.</li>
+<li>The existing model is frozen, and only 11 numbers are newly learned per task.</li>
+</ul>
+</li>
+<li>Candidate vectors are reused even when the relation changes, so several recommendation tasks can share one index per graph point in time <span class="badge ok">verified</span> — section 4.3 of the same version.</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">B. First-rank accuracy rose sharply in offline evaluation on production data</span></p></div>
+<ul>
+<li>MRR and Hits@1 rose in all nine cases combining three kinds of graph models and three tasks <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.49730v1" target="_blank" rel="noopener">HTML version Table 2 and Table 11</a>.<ul>
+<li>MRR is the average of the reciprocal rank of the correct answer, and Hits@1 is the share of cases where the correct answer ranked first.</li>
+<li>The table below shows relative gains averaged over the three tasks.</li>
+</ul>
+</li>
+</ul>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table><colgroup><col class="grow"><col class="w8"><col class="w8"></colgroup>
+<thead>
+<tr>
+<th>Existing graph model</th>
+<th>MRR gain</th>
+<th>Hits@1 gain</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GraphBFF</td>
+<td>103.5%</td>
+<td>325.3%</td>
+</tr>
+<tr>
+<td>HGT</td>
+<td>183.6%</td>
+<td>399.4%</td>
+</tr>
+<tr>
+<td>GraphGPS</td>
+<td>73.4%</td>
+<td>246.0%</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>The size of the gains differed widely by task <span class="badge ok">verified</span> — Table 11 of the same version.<ul>
+<li>The MRR gain for GraphGPS is 10.3% on task A and 177.0% on task C.</li>
+<li>The share of correct answers in the top 10 (Hits@10) fell 2.3% for GraphGPS on task A.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">C. &quot;1 billion scale&quot; in the title is the number of scored pairs, not candidates</span></p></div>
+<ul>
+<li>In the evaluation, each sampled correct answer was compared with 4,092 fixed negative candidates, and these pairs total about 1.1 billion per model <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.49730v1" target="_blank" rel="noopener">HTML version Appendix E.1</a>.<ul>
+<li>The correct-answer sets have 90,000 per task, 270,000 in all.</li>
+<li>The authors state that they have not yet evaluated an index with 1 billion candidates (Appendix G.7).</li>
+</ul>
+</li>
+<li>Search latency was measured in a separate experiment with 100,000 candidates, where finding the exact top 100 on one CPU thread took 68.5ms <span class="badge ok">verified</span> — Table 5 of the same version.<ul>
+<li>With HNSW, an approximate index, it was 0.253ms, but the search quality at that point was not reported.</li>
+</ul>
+</li>
+<li>Task identities and absolute scores were withheld as confidential, and the production figures come from a single run <span class="badge ok">verified</span> — Appendix E.1 of the same version.</li>
+<li>We found no sentence in the main text reporting an online A/B test or deployment <span class="badge ok">verified</span> — same version.<ul>
+<li>The data source is described only as &quot;a large online platform&quot;. It is likely Snapchat <span class="badge est">inferred</span>. The basis is that most authors are affiliated with Snap.</li>
+</ul>
+</li>
+</ul>
+<div class="blk find"><p><span class="lbl">What we learned</span><span class="blk-t">D. Where most of the gain comes from is not yet clear</span></p></div>
+<ul>
+<li>Simply adding the neighbor summary did not help consistently, and large gains came only after score magnitudes were matched <span class="badge ok">verified</span> — <a href="https://arxiv.org/html/2612.49730v1" target="_blank" rel="noopener">HTML version Table 3</a>.<ul>
+<li>The average MRR over 16 public datasets starts at 0.91%, reaches 2.54% with the summary added, 0.83% with relation-specific coefficients also included, and 13.57% with score calibration and weighted sum also included.</li>
+</ul>
+</li>
+<li>However, the setting selected in the production evaluation was not learned weights but the initial values that mix the three scores at one third each <span class="badge ok">verified</span> — Appendix G.7 of the same version.</li>
+<li>In a separate experiment on 10 public datasets, using the neighbor summary alone without the existing model was often better <span class="badge ok">verified</span> — section 5.4 of the same version.<ul>
+<li>The number of datasets with higher MRR than full SURF is 8 for GraphBFF and 7 for HGT.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>&quot;Cached signatures enlarge node representations and retrieval indexes, and graph updates require refreshing affected signatures.&quot;
+— <a href="https://arxiv.org/html/2612.49730v1" target="_blank" rel="noopener">SURF</a> Limitations, 2026-12-31</p>
+</blockquote>
+<div class="blk app"><p><span class="lbl">Canon update</span> No service canon was edited. Snap is not a tracked service and there is no deployment evidence, so we added an entry only under <code>## New this month</code> in <a href="radar.html">radar.md</a>.</p></div>
+<div class="blk why"><p><span class="lbl">Why it matters</span> Offline evidence appeared that using common-neighbor information does not require giving up vector index search <span class="badge ok">verified</span>. Whether this will carry over to results in real feeds or friend recommendation is unknown <span class="badge est">inferred</span>. The basis is that there is no online experiment, and the authors left the cost of a larger index and of graph updates as limitations.</p></div>
+<h2 id="radar">Radar</h2>
+<ul>
+<li><a href="radar.html#snap-surf--putting-common-neighbor-information-into-vector-inner-product-search">Snap SURF</a>: item 1 above.</li>
+</ul>
+<h2 id="what-to-check-next">What to check next</h2>
+<div class="next"><ul>
+<li>An online experiment or deployment claim for SURF — the only current evidence is offline evaluation, and which recommendation tasks were used is also withheld.</li>
+<li>The HTML version of <a href="https://arxiv.org/abs/2612.46318" target="_blank" rel="noopener">ColdCast</a> — it still returned 404 on 2027-01-02, so we could not confirm the company name or the experiment scale.</li>
+</ul></div>
+
+</div>
+<footer class="doc-foot">
+<nav class="pager" aria-label="Previous and next reports"><a class="pg-prev" href="daily-2027-01-01.html" rel="prev"><span class="pg-k">← Previous report</span><span class="pg-v mono">2027-01-01</span></a></nav>
+<section class="comments" aria-labelledby="cm-h">
+<h2 class="sec-h" id="cm-h">Comments</h2>
+<p class="cm-note">Comments are shared with the Korean original.</p>
+<button type="button" class="btn" id="load-comments">Show comments (Disqus)</button>
+<p class="cm-note" id="cm-note" role="status" hidden></p>
+<div id="disqus_thread" data-url="https://snutiise.github.io/feed-research/daily-2027-01-02.html" data-title="일일 리포트 2027-01-02"></div>
+</section>
+</footer>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap foot-in">
+<p>&copy; Jeon Seung Hoon &middot; 0x00 - NULL</p>
+<p><a href="https://github.com/snutiise">GitHub</a> &middot; <a href="https://www.linkedin.com/in/%EC%8A%B9%ED%9B%88-%EC%A0%84-5381321b0/">LinkedIn</a> &middot; <a href="https://www.facebook.com/Iam.Jeon.Seung.1">Facebook</a></p>
+</div>
+</footer>
+</body>
+</html>
